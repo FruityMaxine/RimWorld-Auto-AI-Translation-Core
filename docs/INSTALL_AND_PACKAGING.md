@@ -71,7 +71,7 @@ Compress-Archive -Path 'rimworld-mods\AI_TranslationCore' -DestinationPath 'dist
 ## 验证清单
 
 - [x] `build-rw17.ps1` → 0 error。
-- [x] 全量测试 393/393（`run-tests.ps1`）。
+- [x] 全量测试 395/395（`run-tests.ps1`）。
 - [x] 真实 DeepSeek API 冒烟 + RimWorld 1.7 实机自动更新翻译（见 `DEEPSEEK.md` / `TEST_REPORT.md`）。
 - [ ] 游戏内 RCLE 面板点击与真实 API 的 UI 操作（CUA 审批超时，未验证）。
 - [x] 安装包含 `1.7/Assemblies`、`LoadFolders` v1.7、About 1.7 支持与 Harmony 依赖。

@@ -56,7 +56,7 @@ RCLE 已按 DeepSeek 官方文档适配：
 ```powershell
 .\scripts\build-rw17.ps1       # 需要 .NET 10 SDK
 .\scripts\package-rw17.ps1 -SkipBuild
-.\scripts\run-tests.ps1         # xUnit 393 项（当前全过）
+.\scripts\run-tests.ps1         # xUnit 395 项（当前全过）
 ```
 
 默认 RimWorld 路径 `F:\SteamLibrary\steamapps\common\RimWorld`，可用 `-RimWorldDir`、`-HarmonyDir`、`-DotNet` 覆盖。
@@ -65,11 +65,12 @@ RCLE 已按 DeepSeek 官方文档适配：
 
 | 验证 | 结果 |
 |---|---|
-| 自动化测试 | **393 / 393 通过**（含 10,000 条跨批次、隔离、性能与 DeepSeek 请求格式） |
+| 自动化测试 | **395 / 395 通过**（含 10,000 条跨批次、隔离、性能与 DeepSeek 请求格式） |
 | 真实 DeepSeek API | `deepseek-flash`：9 / 9 条接受，术语 v1 → v2，增量重跑 0 次请求 |
 | RimWorld 1.7 实机 | 加载、Harmony 激活、UIInterceptor 启动、内存注入通过；自动更新触发真实翻译 9 / 9 条、导出并通过校验 |
 | 社区汉化复用实机 | 发现 1 个汉化补丁 → 复用 4 条，仅对剩余 5 条调用 AI；导出 9 条全部有效 |
 | Defs 过滤回归 | 用实机旧数据回归：8,936 个 Defs 单元中排除 5,796 个技术值（64.9%），保留 3,140 个显示类字段 + 300 个 Keyed |
+| 版本目录回退 | 无 `LoadFolders.xml` 时按原版规则加载最近的 1.6 版本目录 + Common + 根目录；4 个原先 0 单位的 Mod 现在扫到 66 / 42 / 12 / 65 条文本（AutoSwap 确实没有可译文本） |
 | 未验证 | 游戏内 RCLE 面板 / 新「选择未翻译」按钮点击、真实 API 的 UI 操作流程、旧 1.5 / 1.6 全量构建 |
 
 > 社区汉化复用基于名称 / 包名关键词启发式（汉化、翻译、translation 等）；不命中关键词的补丁可能不被识别。只做 key 级复用，不修改补丁 Mod。

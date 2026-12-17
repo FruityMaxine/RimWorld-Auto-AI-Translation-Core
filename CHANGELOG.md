@@ -12,6 +12,7 @@
 - **社区汉化复用**：激活的翻译补丁 Mod（名称 / 包名启发式）的 Keyed / DefInjected 目标语言译文按 key 复用，优先于 AI；无效 / 未译值跳过，人工记录不覆盖。
 - **选择未翻译**：Mod 多选窗口新增按钮，后台检测并只勾选状态为「未翻译」的 Mod；移除「一键乱选」。已翻译 / 可能过时 / 已过滤不选。
 - **修复 Defs 过度提取**：只提取显示类字段（label / description / text / message / tooltip / ...）；技术字段（qualityGenerator、thingDefs、styleTags、showBaseGraphic、sustainLoop、debugLabel 等）、布尔值、`*Key` 与 `customResourceString` 不再送 AI。未知自定义字段仅接受含空格的短语。
+- **修复无 LoadFolders.xml 的版本目录漏扫**：按原版 `InitLoadFolders` 回退规则加载 `<当前版本>` 或最近的 `<= 当前版本` 目录、`Common` 与根目录；旧 Mod 的 1.6/Defs、1.6/Languages 不再显示 0 单位。
 - **管线与持久化**：顺序批次继承术语表、token-aware 分批、增量复用、JSONL WAL + snapshot、备份 / 回滚 / 压缩。
 - **标准语言包导出**：Keyed + DefInjected，合并旧值、覆盖前备份、原子写入、包校验器。
 - **运行时 / 工作台 / UI**：UI 拦截与工作台接入 Mod 上下文；人工编辑写入保护；RCLE 设置页四个面板。
@@ -28,7 +29,7 @@
 
 ### 验证
 
-- 自动化测试：**393 / 393 通过**。
+- 自动化测试：**395 / 395 通过**。
 - 真实 DeepSeek API：`deepseek-flash`，9 / 9 条接受，术语版本递增，增量重跑 0 请求。
 - RimWorld 1.7 实机：加载、Harmony、UIInterceptor、内存注入；自动更新路径真实翻译 9 / 9 条；社区汉化补丁实机复用 4 条、仅 5 条调用 AI。
 

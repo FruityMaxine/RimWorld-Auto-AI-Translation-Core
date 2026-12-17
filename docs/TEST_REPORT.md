@@ -13,9 +13,9 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 
 | 项 | 结果 |
 |---|---|
-| 用例 | **393** |
-| 通过 / 失败 / 跳过 | **393 / 0 / 0** |
-| 总时间 | **约 41 秒**（含性能测试） |
+| 用例 | **395** |
+| 通过 / 失败 / 跳过 | **395 / 0 / 0** |
+| 总时间 | **约 46 秒**（含性能测试） |
 | TRX | `RCLE.Tests.trx`（计数与耗时取自该文件） |
 
 | 子系统 | 用例 | 重点 |
@@ -47,7 +47,17 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 - `DefXmlContextExtractor.IsAllowedDefTextField`：显示类 token（label / description / text / message / tooltip / string / letter / ...）直接接受；技术类 token（qualityGenerator / thingDefs / styleTags / height / depth / capacities / groups / context / sustainLoop / stackBehaviour / altitudeLayer / ...）直接跳过；布尔值、`*Key`、`customResourceString` 跳过；未知自定义字段只在值含空白（短语 / 句子）时接受。
 - 用上一轮实机 `RCLE\mods\*\units.json` 的 **9,236 个单元**做静态回归：8,936 个 Defs 中排除 **5,796** 个（64.9%），保留 **3,140** 个；300 个 Keyed 不变；总计保留 **3,440** 个（37.2%）。
 - 典型排除字段：`styleTags`(644)、`thingDefs`(642)、`depth`(408)、`capacities`(389)、`height`(244)、`styleGender`(175)、`groups`(163)、`qualityGenerator`(158)、`thingSetMakerTagsToAllow`(116)、`context`(104)、`sustainLoop`(90)、`stackBehaviour`(86)、`altitudeLayer`(81) 等。
-- 新增 `ExtractFile_TechnicalDefFields_AreExcluded_DisplayFieldsStay`；**393 / 393** 通过；修复后尚未重跑实机全流程，上一轮已取消的产物需清理后重跑。
+- 新增 `ExtractFile_TechnicalDefFields_AreExcluded_DisplayFieldsStay`。清理旧轮后，6 选 Mod 实机验证：`mosi.stubblyfacialhair` 生成 18 条，全部是 `BeardDef.label`，未再出现 `styleTags` / `styleGender` 等技术字段。**393 / 393** 通过（当次）。
+
+## 版本目录回退修复（六选 Mod 实机发现的第二处漏扫）
+
+清理旧数据后，用户多选 6 个「未翻译」Mod 实机测试：`mosi.stubblyfacialhair` 正常翻译 18 条，其余 5 个都显示 `units: 0`。排查发现：
+
+- 这些旧 Mod 没有 `LoadFolders.xml`，内容在 `1.6/Defs` 或 `1.6/Languages`；`ModLayoutResolver` 只加载根目录。
+- 原版 `ModContentPack.InitLoadFolders` 在无 LoadFolders 时自动加载：`<当前版本>`（存在则用）否则最近的 `<= 当前版本` 目录 → `Common` → 根目录。
+- 修复：`ModLayoutResolver.Resolve` 按原版规则回退（exact version 目录 → 最高 `<= target` 版本目录 → Common → root）；`ModLayoutResolver` 新增 2 项测试。
+- 修复后静态检查：`AP.huntingmeme` 66、`anomalyremixgraypall.1trickpwnyta` 42、`gege.customxenotypeexportertoolreupload` 12、Halo 激活的 1.6 副本 65、`mosi.stubblyfacialhair` 18；`autoswap.reactor` 只有 HediffGiverSet 引用，确实 0 条可译文本。Halo 的 1.7 副本为 0（是否激活取决于游戏选中的重复包副本）。
+- 全量 **395 / 395** 通过，1.7 构建 0 error。**该版本尚未在游戏内重跑**（当时游戏仍开着，安装需退出游戏后进行）。
 
 ## 性能（最终一次 TRX 输出）
 
@@ -106,14 +116,14 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 | `RCLE.Core` net48 + C# 7.3 临时工程 | 0 error |
 | .NET 10 程序集加载 | 626 类型；14 个关键类型 OK；`RcleFeature.GetTargetSpec / GetDataRoot` 可调用 |
 | 安装包 | `1.7/Assemblies` 含 DLL + Newtonsoft 13.0.4 + LICENSE；`LoadFolders` v1.7；About 1.7 / Harmony 依赖 |
-| 最终 DLL | `1,039,360` 字节；SHA-256 `FA84AC790539FE58859817F5BDBD692986B4342C9CDD2DE79CB4B281820C84EE` |
-| 最终 zip | `RCLE-AI_TranslationCore-4.9.1-rw17.zip`（`4,038,924` 字节）；SHA-256 `6F9019DCC418F83478B17EEFAB9AA199AF57351F71AC31EC09E1EF8328083235` |
+| 最终 DLL | `1,039,872` 字节；SHA-256 `0C7F73CAA0F37BF541443ADE28E9FA9573DB794523EC321F311CF5C4ED50F32A` |
+| 最终 zip | `RCLE-AI_TranslationCore-4.9.1-rw17.zip`（`4,039,136` 字节）；SHA-256 `219B53D6D68AA100E8EFABC5683822F0FDAF68D1695A78E4AD5F7FA08D8DE201` |
 
 ## 未验证 / 限制
 
 - 未通过游戏内 UI 点击 RCLE 面板；CUA 获取游戏窗口的审批请求超时（`APP_ACCESS_TIMED_OUT`）。真实翻译由自动更新路径触发（同样的 RCLE 管线与配置，但未验证设置页渲染与按钮）。
-- 本轮新增：Mod 多选窗口的「选择未翻译」按钮（后台状态检测、移除「一键乱选」）与默认简体中文设置。1.7 编译 0 error、3 个语言 XML 解析通过；**尚未在游戏窗口中实际点击该按钮或新档验证默认语言**；393 项自动化测试不覆盖 IMGUI 窗口。
-- Defs 过滤修复已用上一轮实机数据做回归并新增测试，但**未重跑实机全流程**；已取消运行的 41 个 Mod 的产物（含技术字段）需要清理后重跑。
+- 用户已在多选窗口中实际使用「选择未翻译」并启动翻译（说明按钮可用）；RCLE 面板的其余按钮/默认语言新档仍未验证。
+- 旧一轮 41 个 Mod 的产物已备份到 `F:\RimMods\test_results\cleanup-backup-20261217-1236` 并从语言包/指纹中清理。清理后六选实机：1 个成功（18 条 `label`，Defs 过滤生效）、5 个 0 单位；其中 4 个由版本目录回退修复，修复版本等待重跑验证。
 - 未用真实 Key 测试 OpenAI / Gemini / DeepL；DeepSeek 已真实测试；其他供应商由假 handler 测试。
 - 未让游戏读取生成的 `!Translation_AI_Pack` 并渲染中文（已生成 XML、Validator 通过、内存注入日志成功；未截图验证）。
 - 未重建旧 1.5 / 1.6 工程；未对真实 2073 个 Mod 做全量扫描。

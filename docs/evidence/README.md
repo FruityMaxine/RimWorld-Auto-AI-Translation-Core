@@ -13,6 +13,7 @@
 | [`community-ingame/AshenAbbey.zh-CN.xml`](community-ingame/AshenAbbey.zh-CN.xml) · [`ThingDef.zh-CN.xml`](community-ingame/ThingDef.zh-CN.xml) | 4 条社区译文保留、5 条 AI 补齐 |
 | [`community-ingame/consistency.json`](community-ingame/consistency.json) | 唯一复核提示：社区用词「修会」vs AI 术语「教团」（不覆盖） |
 | [`defs-filter-regression.md`](defs-filter-regression.md) | 实机 Defs 过度提取回归：9,236 单元 → 排除 5,796 个技术字段（64.9%） |
+| [`version-fallback-regression.md`](version-fallback-regression.md) | 无 `LoadFolders.xml` 的 1.6 目录回退回归：4 个原先 0 单位的 Mod 恢复 66 / 42 / 12 / 65 条 |
 
 ## 实机日志摘要
 

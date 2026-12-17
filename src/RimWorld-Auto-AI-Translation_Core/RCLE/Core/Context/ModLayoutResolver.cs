@@ -173,6 +173,16 @@ namespace Rcle.Core.Context
                 }
             }
 
+            // RimWorld's ModContentPack.InitLoadFolders fallback when a mod has no
+            // LoadFolders.xml (or no matching entries): load <root>/<currentVersion> if it
+            // exists, otherwise the highest version-named folder <= current; then Common and
+            // root. Many older mods keep their only Defs / Languages under 1.6/ and rely on
+            // this automatic detection. Without it their display text appears as "0 units".
+            if (active.Count == 0 && rootExists && (loadFolders == null || loadFolders.Count == 0))
+            {
+                AddAutoVersionFolders(active, root, version);
+            }
+
             if (active.Count == 0)
             {
                 if (rootExists)
@@ -202,6 +212,48 @@ namespace Rcle.Core.Context
             layout.PatchesDirs = SortPaths(layout.PatchesDirs);
             layout.AssembliesDirs = SortPaths(layout.AssembliesDirs);
             return layout;
+        }
+
+        private static void AddAutoVersionFolders(List<string> active, string root, string gameVersion)
+        {
+            try
+            {
+                string exact = Path.Combine(root, gameVersion ?? "");
+                if (gameVersion != null && SafeDirectoryExists(exact))
+                {
+                    AddUnique(active, exact);
+                }
+                else
+                {
+                    Version target = ParseVersion(gameVersion);
+                    Version best = null;
+                    string bestDir = null;
+                    string[] dirs;
+                    try { dirs = Directory.GetDirectories(root); }
+                    catch { dirs = new string[0]; }
+                    for (int i = 0; i < dirs.Length; i++)
+                    {
+                        string name = Path.GetFileName(dirs[i]);
+                        Version candidate = ParseVersion(name);
+                        if (candidate == null) continue;
+                        if (target != null && candidate.CompareTo(target) > 0) continue;
+                        if (best == null || candidate.CompareTo(best) > 0)
+                        {
+                            best = candidate;
+                            bestDir = dirs[i];
+                        }
+                    }
+                    if (bestDir != null) AddUnique(active, bestDir);
+                }
+
+                string common = Path.Combine(root, "Common");
+                if (SafeDirectoryExists(common)) AddUnique(active, common);
+                AddUnique(active, root);
+            }
+            catch
+            {
+                AddUnique(active, root);
+            }
         }
 
         /// <summary>无警告重载：解析 LoadFolders.xml 文本为 版本标签 → 条目列表（"/" 表示根目录）。损坏 XML 返回空字典，不抛异常。</summary>

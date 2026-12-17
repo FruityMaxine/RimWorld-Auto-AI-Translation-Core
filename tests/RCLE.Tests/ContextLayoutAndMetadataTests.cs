@@ -43,6 +43,51 @@ namespace Rcle.Tests
         }
 
         [Fact]
+        public void Layout_NoLoadFolders_FallsBackToNearestVersionFolder_Common_AndRoot()
+        {
+            using (var ws = new TestWorkspace("ctx-layout-auto"))
+            {
+                const string pkg = "test.layout.autoversion";
+                ws.WriteModFile(pkg, "1.6/Defs/Old16.xml", "<Defs/>");
+                ws.WriteModFile(pkg, "1.6/Languages/English/Keyed/K.xml", "<LanguageData><A>Hello old</A></LanguageData>");
+                ws.WriteModFile(pkg, "Common/Defs/Common.xml", "<Defs/>");
+                ws.WriteModFile(pkg, "Defs/Root.xml", "<Defs/>");
+                string root = ws.ModDir(pkg);
+
+                ModLayout layout = ModLayoutResolver.Resolve(root, "1.7");
+
+                Assert.Equal("", layout.SelectedVersionKey);
+                Assert.Contains(Path.Combine(root, "1.6"), layout.ActiveFolders);
+                Assert.Contains(Path.Combine(root, "Common"), layout.ActiveFolders);
+                Assert.Contains(root, layout.ActiveFolders);
+                Assert.Contains(Path.Combine(root, "1.6", "Defs"), layout.DefsDirs);
+                Assert.Contains(Path.Combine(root, "Common", "Defs"), layout.DefsDirs);
+                Assert.Contains(Path.Combine(root, "Defs"), layout.DefsDirs);
+                Assert.Contains(Path.Combine(root, "1.6", "Languages"), layout.LanguagesDirs);
+            }
+        }
+
+        [Fact]
+        public void Layout_NoLoadFolders_Exact17FolderWinsOver16()
+        {
+            using (var ws = new TestWorkspace("ctx-layout-auto-exact"))
+            {
+                const string pkg = "test.layout.autoexact";
+                ws.WriteModFile(pkg, "1.6/Defs/Old16.xml", "<Defs/>");
+                ws.WriteModFile(pkg, "1.7/Defs/New17.xml", "<Defs/>");
+                string root = ws.ModDir(pkg);
+
+                ModLayout layout = ModLayoutResolver.Resolve(root, "1.7");
+
+                Assert.Contains(Path.Combine(root, "1.7"), layout.ActiveFolders);
+                Assert.DoesNotContain(Path.Combine(root, "1.6"), layout.ActiveFolders);
+                Assert.DoesNotContain(Path.Combine(root, "1.6", "Defs"), layout.DefsDirs);
+                Assert.Contains(Path.Combine(root, "1.7", "Defs"), layout.DefsDirs);
+                Assert.Contains(root, layout.ActiveFolders);
+            }
+        }
+
+        [Fact]
         public void Layout_SelectsExactV17_Not15Or16()
         {
             using (var ws = new TestWorkspace("ctx-layout"))
