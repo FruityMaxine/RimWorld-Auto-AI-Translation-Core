@@ -31,6 +31,10 @@ namespace AutoTranslator_Core
         // 這個欄位保存 drag目標狀態 的執行狀態或快取資料。
         // EN: This field stores drag target state runtime state or cached data.
         private bool? dragTargetState = null;
+        // True while status checks for the "select untranslated" button run on a background thread.
+        private bool isSelectingUntranslated = false;
+        private int selectUntranslatedGeneration = 0;
+        private int untranslatedResultCount = -1;
         // 這個欄位保存 isTranslating模組Names 的執行狀態或快取資料。
         // EN: This field stores is translating mod names runtime state or cached data.
         private static bool isTranslatingModNames = false;
@@ -159,6 +163,7 @@ namespace AutoTranslator_Core
 
             if (Widgets.ButtonText(new Rect(btnRow.x, btnRow.y, 120f, btnRow.height), btnLabel))
             {
+                untranslatedResultCount = -1;
                 if (isAllSelected)
                 {
                     foreach (var mod in displayMods) selectedMods.Remove(mod);
@@ -169,20 +174,113 @@ namespace AutoTranslator_Core
                 }
             }
 
-            GUI.color = new Color(1f, 0.6f, 0.8f);
-            if (Widgets.ButtonText(new Rect(btnRow.x + 130f, btnRow.y, 120f, btnRow.height), "ATC_One_click_chaos".Translate()))
+            // Replaces the old "One-Click Random Select" button. Only status == Untranslated is
+            // selected (Translated / Possibly outdated / Filtered are excluded). Status checks run
+            // on a background thread so 1000+ installed mods do not freeze the selection window.
+            Rect selectUntranslatedRect = new Rect(btnRow.x + 130f, btnRow.y, 160f, btnRow.height);
+            if (isSelectingUntranslated) GUI.color = Color.gray;
+            string selectUntranslatedLabel = isSelectingUntranslated
+                ? "ATC_SelectUntranslated_Working".Translate().ToString()
+                : "ATC_SelectUntranslated".Translate().ToString();
+            if (Widgets.ButtonText(selectUntranslatedRect, selectUntranslatedLabel))
             {
-                selectedMods.Clear();
-                var rand = new System.Random();
-                foreach (var mod in displayMods)
+                if (!isSelectingUntranslated)
                 {
-                    if (!AutoTranslatorScanner.IsOfficialBaseGameOrDlcPackage(mod.PackageId) && rand.NextDouble() > 0.5)
-                    {
-                        selectedMods.Add(mod);
-                    }
+                    BeginSelectUntranslated(displayMods);
                 }
             }
             GUI.color = Color.white;
+            TooltipHandler.TipRegion(selectUntranslatedRect, "ATC_SelectUntranslated_Tip".Translate());
+            if (!isSelectingUntranslated && untranslatedResultCount >= 0)
+            {
+                GUI.color = new Color(0.75f, 0.9f, 0.75f);
+                Widgets.Label(new Rect(btnRow.x + 300f, btnRow.y, inRect.width - 300f, btnRow.height), untranslatedResultCount > 0
+                    ? "ATC_SelectUntranslated_Result".Translate(untranslatedResultCount).ToString()
+                    : "ATC_SelectUntranslated_None".Translate().ToString());
+                GUI.color = Color.white;
+            }
+        }
+
+        // 只选择状态为「未翻译」的模组；状态检测在后台线程执行，完成后回主线程更新勾选。
+        private void BeginSelectUntranslated(List<ModMetaData> displayMods)
+        {
+            List<ModMetaData> selectableMods = (displayMods ?? new List<ModMetaData>())
+                .Where(m => m != null && !AutoTranslatorScanner.IsOfficialBaseGameOrDlcPackage(m.PackageId))
+                .ToList();
+
+            selectedMods.Clear();
+            untranslatedResultCount = -1;
+            if (selectableMods.Count == 0)
+            {
+                untranslatedResultCount = 0;
+                return;
+            }
+
+            isSelectingUntranslated = true;
+            int generation = ++selectUntranslatedGeneration;
+
+            // Copy the settings dictionaries once and share them (read-only) across all snapshot
+            // objects; calling CreateTranslationStatusCheckSnapshot per mod would copy the full
+            // fingerprint dictionary 1500+ times. The heavy filesystem + status checks happen
+            // off-thread, mirroring the existing visible-row status queue in this window.
+            List<ModUpdateDetector.InstalledModStatusSnapshot> activeModSnapshots =
+                ModUpdateDetector.CreateInstalledModStatusSnapshots(Verse.ModLister.AllInstalledMods);
+            var savedTicks = AutoTranslatorMod.Settings.ModLastVerifiedTimes != null
+                ? new Dictionary<string, long>(AutoTranslatorMod.Settings.ModLastVerifiedTimes, StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            var savedFingerprints = AutoTranslatorMod.Settings.ModLastVerifiedFingerprints != null
+                ? new Dictionary<string, string>(AutoTranslatorMod.Settings.ModLastVerifiedFingerprints, StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            TargetLanguage targetLang = AutoTranslatorMod.Settings.TargetLang;
+            var snapshotPairs = new List<KeyValuePair<ModMetaData, ModUpdateDetector.TranslationStatusCheckSnapshot>>();
+            foreach (ModMetaData mod in selectableMods)
+            {
+                if (mod == null || string.IsNullOrWhiteSpace(mod.PackageId)) continue;
+                var snapshot = new ModUpdateDetector.TranslationStatusCheckSnapshot
+                {
+                    PackageId = mod.PackageId,
+                    RootDir = mod.RootDir != null ? mod.RootDir.FullName : "",
+                    TargetLang = targetLang,
+                    SavedTicks = savedTicks,
+                    SavedFingerprints = savedFingerprints,
+                    ActiveMods = activeModSnapshots
+                };
+                snapshotPairs.Add(new KeyValuePair<ModMetaData, ModUpdateDetector.TranslationStatusCheckSnapshot>(mod, snapshot));
+            }
+
+            Task.Run(() =>
+            {
+                var matchedMods = new List<ModMetaData>();
+                foreach (var pair in snapshotPairs)
+                {
+                    try
+                    {
+                        if (ModUpdateDetector.GetTranslationStatus(pair.Value) == ModTranslationStatus.Untranslated)
+                        {
+                            matchedMods.Add(pair.Key);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Verse.Log.Warning($"[AutoTranslationCore] Select-untranslated status check failed for {pair.Key.PackageId}: {ex.Message}");
+                    }
+                }
+
+                ATC_Dispatcher.RunOnMainThread(() =>
+                {
+                    if (generation != selectUntranslatedGeneration) return;
+                    isSelectingUntranslated = false;
+                    selectedMods.Clear();
+                    foreach (ModMetaData mod in matchedMods)
+                    {
+                        if (mod != null && !AutoTranslatorScanner.IsOfficialBaseGameOrDlcPackage(mod.PackageId))
+                        {
+                            selectedMods.Add(mod);
+                        }
+                    }
+                    untranslatedResultCount = selectedMods.Count;
+                });
+            });
         }
 
         // 這個方法負責繪製 模組List 介面。
@@ -227,11 +325,13 @@ namespace AutoTranslator_Core
                 {
                     isChecked = !isChecked;
                     dragTargetState = isChecked;
+                    untranslatedResultCount = -1;
                     Event.current.Use();
                 }
                 else if (Event.current.type == EventType.MouseDrag && dragTargetState.HasValue)
                 {
                     isChecked = dragTargetState.Value;
+                    untranslatedResultCount = -1;
                     Event.current.Use();
                 }
             }
@@ -259,10 +359,10 @@ namespace AutoTranslator_Core
         private void DrawStartButton(Rect inRect)
         {
             Rect bottomBtnRect = new Rect(0, inRect.height - 40f, inRect.width, 40f);
-            GUI.color = selectedMods.Count > 0 ? new Color(0.6f, 0.9f, 0.6f) : Color.grey;
+            GUI.color = selectedMods.Count > 0 && !isSelectingUntranslated ? new Color(0.6f, 0.9f, 0.6f) : Color.grey;
             if (Widgets.ButtonText(bottomBtnRect, "ATC_MultiSelect_Start".Translate(selectedMods.Count)))
             {
-                if (selectedMods.Count > 0)
+                if (selectedMods.Count > 0 && !isSelectingUntranslated)
                 {
                     AutoTranslatorSettings.ClearLog();
                     AutoTranslatorSettings.ResetPipelineCancellation();

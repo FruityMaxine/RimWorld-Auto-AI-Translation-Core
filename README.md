@@ -18,6 +18,7 @@
 | 结构化请求 | `rcle.batch.v1`：Profile + 术语表版本 + 批次 + 条目 XML 上下文一起发送；按 ID 回传；严格校验占位符 / XML 标签 / `rule->` 语法 |
 | 翻译管线 | 同 Mod 批次顺序并继承最新术语表；动态 token 分批；按源文 hash 增量复用；失败条目隔离记录；最终一致性检查 |
 | 已有汉化复用 | 原生简体中文按 key 跳过；已安装的社区汉化补丁（名称 / 包名命中旧翻译补丁启发式）按 key 复用并优先于 AI；只补译缺失 / 无效项 |
+| 未翻译筛选 | Mod 多选窗口新增「选择未翻译」：后台检测，只勾选状态为「未翻译」的 Mod；已翻译 / 可能过时 / 已过滤不选；旧「一键乱选」已移除 |
 | 持久化 | `RCLE/` 下 JSONL WAL + snapshot 翻译记忆、units / batches / profile / glossary 版本、备份与回滚（等效 SQLite，无原生依赖） |
 | 标准语言包 | Keyed + DefInjected XML，保留原文件命名与键规则，只写 `!Translation_AI_Pack`，先备份再原子写入 |
 | 运行时与人工 | 保留 Harmony UI 拦截 / 安全过滤 / 缓存 / 后台队列；已知来源带 Mod 上下文，未知文本走中性上下文；工作台编辑写入人工保护 |
@@ -27,7 +28,7 @@
 
 1. 安装 **Harmony**（Workshop `2009463077`）。
 2. 将 [`rimworld-mods/AI_TranslationCore`](rimworld-mods/AI_TranslationCore) 复制到 `<RimWorld>/Mods/`，或解压[发布 zip](dist/RCLE-AI_TranslationCore-4.9.1-rw17.zip) 到 `Mods/`。
-3. 在 Mod 设置中选择目标语言、填写 API 配置。
+3. 在 Mod 设置中确认目标语言（**默认简体中文**，首次启动不会再被英文游戏界面自动改掉）、填写 API 配置。
 4. 打开设置页 **RCLE** 分页确认「启用 RCLE 上下文感知翻译管线」，在主页面开始扫描 / 翻译。
 5. 启用生成的 `!Translation_AI_Pack`（建议排在 Mod 列表末尾）。
 
@@ -68,7 +69,7 @@ RCLE 已按 DeepSeek 官方文档适配：
 | 真实 DeepSeek API | `deepseek-flash`：9 / 9 条接受，术语 v1 → v2，增量重跑 0 次请求 |
 | RimWorld 1.7 实机 | 加载、Harmony 激活、UIInterceptor 启动、内存注入通过；自动更新触发真实翻译 9 / 9 条、导出并通过校验 |
 | 社区汉化复用实机 | 发现 1 个汉化补丁 → 复用 4 条，仅对剩余 5 条调用 AI；导出 9 条全部有效 |
-| 未验证 | 游戏内 RCLE 面板点击、真实 API 的 UI 操作流程、旧 1.5 / 1.6 全量构建 |
+| 未验证 | 游戏内 RCLE 面板 / 新「选择未翻译」按钮点击、真实 API 的 UI 操作流程、旧 1.5 / 1.6 全量构建 |
 
 > 社区汉化复用基于名称 / 包名关键词启发式（汉化、翻译、translation 等）；不命中关键词的补丁可能不被识别。只做 key 级复用，不修改补丁 Mod。
 

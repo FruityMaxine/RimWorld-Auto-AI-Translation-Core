@@ -117,6 +117,11 @@
   <ATC_Rickroll>千萬不要按這裡...</ATC_Rickroll>
   <ATC_SelectAll>一鍵全選</ATC_SelectAll>
   <ATC_DeselectAll>取消全選</ATC_DeselectAll>
+  <ATC_SelectUntranslated>選擇未翻譯</ATC_SelectUntranslated>
+  <ATC_SelectUntranslated_Working>正在偵測未翻譯模組…</ATC_SelectUntranslated_Working>
+  <ATC_SelectUntranslated_Result>已選擇 {0} 個未翻譯模組</ATC_SelectUntranslated_Result>
+  <ATC_SelectUntranslated_None>沒有未翻譯的模組</ATC_SelectUntranslated_None>
+  <ATC_SelectUntranslated_Tip>只勾選狀態為「未翻譯」的模組；已翻譯、可能過時、已過濾不會選入。</ATC_SelectUntranslated_Tip>
   <ATC_Log_UIInterceptorStarted>動態 UI 攔截器已上線！背景快取系統啟動中...</ATC_Log_UIInterceptorStarted>
   <ATC_Log_UICacheLoaded>成功載入 {0} 條硬編碼 UI 快取！</ATC_Log_UICacheLoaded>
   <ATC_LogError_UICacheLoadFailed>讀取 UI 快取失敗: {0}</ATC_LogError_UICacheLoadFailed>

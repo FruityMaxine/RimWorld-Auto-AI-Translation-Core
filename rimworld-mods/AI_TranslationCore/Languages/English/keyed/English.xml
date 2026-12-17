@@ -116,6 +116,11 @@
   <ATC_Rickroll>Absolutely do not click here...</ATC_Rickroll>
   <ATC_SelectAll>Select All</ATC_SelectAll>
   <ATC_DeselectAll>Deselect All</ATC_DeselectAll>
+  <ATC_SelectUntranslated>Select untranslated</ATC_SelectUntranslated>
+  <ATC_SelectUntranslated_Working>Checking untranslated mods...</ATC_SelectUntranslated_Working>
+  <ATC_SelectUntranslated_Result>Selected {0} untranslated mods</ATC_SelectUntranslated_Result>
+  <ATC_SelectUntranslated_None>No untranslated mods found</ATC_SelectUntranslated_None>
+  <ATC_SelectUntranslated_Tip>Selects only mods with status Untranslated; Translated, Possibly outdated and Filtered are excluded.</ATC_SelectUntranslated_Tip>
   <ATC_Log_UIInterceptorStarted>Dynamic UI interceptor activated! Background cache system starting...</ATC_Log_UIInterceptorStarted>
   <ATC_Log_UICacheLoaded>Successfully loaded {0} hard-coded UI cache lines!</ATC_Log_UICacheLoaded>
   <ATC_LogError_UICacheLoadFailed>Failed to read UI cache: {0}</ATC_LogError_UICacheLoadFailed>

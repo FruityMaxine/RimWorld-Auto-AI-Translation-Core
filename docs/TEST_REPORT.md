@@ -97,12 +97,13 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 | `RCLE.Core` net48 + C# 7.3 临时工程 | 0 error |
 | .NET 10 程序集加载 | 626 类型；14 个关键类型 OK；`RcleFeature.GetTargetSpec / GetDataRoot` 可调用 |
 | 安装包 | `1.7/Assemblies` 含 DLL + Newtonsoft 13.0.4 + LICENSE；`LoadFolders` v1.7；About 1.7 / Harmony 依赖 |
-| 最终 DLL | `1,033,216` 字节；SHA-256 `E49EE6F169A343088141543CA2A1CBE41763F4C9E3E6D52E554669CA0AC6E675` |
-| 最终 zip | `RCLE-AI_TranslationCore-4.9.1-rw17.zip`（`4,036,750` 字节）；SHA-256 `EDCC539A33F7F4A3B15BFFECE3FDFC7DB924CC7899920A003C69C3CAFB230F05` |
+| 最终 DLL | `1,035,264` 字节；SHA-256 `FC072F7A0658A8A595F65F7CF10A17C6A2686BBE73F8BFB9BB376AFB401E4696` |
+| 最终 zip | `RCLE-AI_TranslationCore-4.9.1-rw17.zip`（`4,037,903` 字节）；SHA-256 `12DD470DCE3C55C4662DD24E6E9B28BE72AD0C4DC752BAD84B1C3D9C98BA7310` |
 
 ## 未验证 / 限制
 
 - 未通过游戏内 UI 点击 RCLE 面板；CUA 获取游戏窗口的审批请求超时（`APP_ACCESS_TIMED_OUT`）。真实翻译由自动更新路径触发（同样的 RCLE 管线与配置，但未验证设置页渲染与按钮）。
+- 本轮新增：Mod 多选窗口的「选择未翻译」按钮（后台状态检测、移除「一键乱选」）与默认简体中文设置。1.7 编译 0 error、3 个语言 XML 解析通过；**尚未在游戏窗口中实际点击该按钮或新档验证默认语言**；392 项自动化测试不覆盖 IMGUI 窗口。
 - 未用真实 Key 测试 OpenAI / Gemini / DeepL；DeepSeek 已真实测试；其他供应商由假 handler 测试。
 - 未让游戏读取生成的 `!Translation_AI_Pack` 并渲染中文（已生成 XML、Validator 通过、内存注入日志成功；未截图验证）。
 - 未重建旧 1.5 / 1.6 工程；未对真实 2073 个 Mod 做全量扫描。
