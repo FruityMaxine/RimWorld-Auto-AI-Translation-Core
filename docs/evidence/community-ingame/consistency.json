@@ -1,0 +1,32 @@
+{
+  "modPackageId": "rcle.real.gamefixture",
+  "targetLanguageCode": "zh-CN",
+  "glossaryVersion": 1,
+  "generatedAtUtc": "2026-12-17T03:18:33.761Z",
+  "checkedUnits": 9,
+  "checkedTerms": 3,
+  "issues": [
+    {
+      "issueId": "ci_966e0ed431651ac3",
+      "type": "newTermRetroactive",
+      "severity": "review",
+      "unitId": "u_b098051c60b328b37dd8",
+      "sourceText": "Only a knight of the Order may enter the crypt.",
+      "translation": "【社区汉化】只有修会的骑士才能进入地窖。",
+      "termId": "t_3d8b75850e35eb7c5911",
+      "sourceTerm": "the Order",
+      "senseId": "ashes_order_knights",
+      "expectedTarget": "教团",
+      "message": "术语 \"the Order\"（sense=ashes_order_knights）首次出现于 v1；该译文基于 v0 生成且未包含建议译法 \"教团\"，需要按新术语定向复核。",
+      "glossaryVersionAtTranslation": 0,
+      "firstSeenVersion": 1,
+      "batchId": "",
+      "recordState": "imported",
+      "targetLanguage": "zh-CN",
+      "modPackageId": "rcle.real.gamefixture",
+      "observedTargets": [],
+      "observedUnitIds": []
+    }
+  ],
+  "issueCount": 1
+}

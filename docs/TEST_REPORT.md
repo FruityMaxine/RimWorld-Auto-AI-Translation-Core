@@ -13,9 +13,9 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 
 | 项 | 结果 |
 |---|---|
-| 用例 | **389** |
-| 通过 / 失败 / 跳过 | **389 / 0 / 0** |
-| 总时间 | **43.42 秒**（含性能测试） |
+| 用例 | **392** |
+| 通过 / 失败 / 跳过 | **392 / 0 / 0** |
+| 总时间 | **34.37 秒**（含性能测试） |
 | TRX | `RCLE.Tests.trx`（计数与耗时取自该文件） |
 
 | 子系统 | 用例 | 重点 |
@@ -28,10 +28,13 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 | Runtime | 121 | 安全分类（98 组数据行）、来源解析、缓存 / 队列 / 数字模板 / 持久化 / 并发 |
 | Pipeline | 6 | 三批继承、失败隔离与续跑、解析失败重试、增量 / 人工保护、10,000 条、Mod 隔离与受控并行 |
 | 基础 / 规划 / 存储 | 14 | BatchPlanner（4）、StoreRecovery（5）、Foundation（4）、Performance（1） |
+| DeepSeek | 3 | JSON Output + 非思考 body、DeepSeek usage 解析、官方 Base URL / 模型 |
+| 社区汉化复用 | 3 | 外部 Keyed / DefInjected / 通配索引；覆盖 AI、保护人工、跳过无效译文 |
 
 ### 关键场景
 
-- **10,000 条 Mod**：`MaxItemsPerBatch=40` → 250 个请求，更新 40 条 / 批；glossary 版本 `v3 → v4 → v5 → v6`；10,000 / 10,000 接受；`Knight→爵士` 冲突提案不覆盖锁定 `骑士`；最终一致性检查发现 1 条 `missingTerm`；二跑 0 新请求（复用 10,000 条，**75 ms**）。本次耗时 7.26 s；早前运行约 9.6 s。
+- **10,000 条 Mod**：`MaxItemsPerBatch=40` → 250 个请求，更新 40 条 / 批；glossary 版本 `v3 → v4 → v5 → v6`；10,000 / 10,000 接受；`Knight→爵士` 冲突提案不覆盖锁定 `骑士`；最终一致性检查发现 1 条 `missingTerm`；二跑 0 新请求（复用 10,000 条，**61 ms**）。本次耗时 7.83 s；早前运行约 9.6 s。
+- **社区汉化复用**：`CommunityTranslationTests` 验证 Keyed / DefInjected / 通配文件按 key 导入；已有 AI 译文被社区译文替换，人工译文保留，缺 `{0}` 或未译的英文值被跳过；实机见下文。
 - **Mod 隔离**：两个 Mod 同词不同译；跨 Mod 最大并行 2、单 Mod 最大并行 1；请求内 glossary 不含另一 Mod 术语。
 - **多义词**：`Stack` 三义、`Order` 四义；`Court` / `Charge` / `Lord` / `Faith` / `Power` / `Core` 各多义并存；同 sense 冲突不覆盖。
 - **失败**：坏译文（缺 `{0}`）主批 2 条中 1 条接受、1 条进入 `_r1` 单条重试；仍失败 → 记 `bracketTokenMissing`，不落库；再次运行仅重发失败条目。
@@ -43,12 +46,12 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 
 | Mod 数 | 单元 | metadata+profile | 扫描 | 写 units+meta | 统计 | 10k 查询 | 托管堆增量 |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 100 | 800 | 796 ms | 245 ms | 473 ms | 57 ms | 24 ms | 2.1 MB |
-| 500 | 4,000 | 1,631 ms | 686 ms | 1,613 ms | 266 ms | 530 ms | 10.1 MB |
-| 1500 | 12,000 | 5,807 ms | 1,835 ms | 4,947 ms | 1,436 ms | 165 ms | 19.0 MB |
+| 100 | 800 | 379 ms | 144 ms | 332 ms | 55 ms | 24 ms | 2.0 MB |
+| 500 | 4,000 | 1,507 ms | 610 ms | 1,577 ms | 257 ms | 14 ms | 10.1 MB |
+| 1500 | 12,000 | 5,162 ms | 1,814 ms | 6,122 ms | 777 ms | 15 ms | 19.0 MB |
 
-- 这是合成最小 Mod 的规模基准，不代表真实大型 Mod 的全量开销；未对 2073 个真实 Workshop Mod 做全量扫描。
-- 10,000 条管线：250 请求 / 7.26 s；增量二跑 75 ms / 0 请求。
+- 这是合成最小 Mod 的规模基准，不代表真实大型 Mod 的全量开销；未对 2073 个真实 Workshop Mod 做全量扫描（实测数据随运行波动，表为最终一次）。
+- 10,000 条管线：250 请求 / 7.83 s；增量二跑 61 ms / 0 请求。
 
 ## 真实 DeepSeek API
 
@@ -59,6 +62,7 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 | `GET /models` | 返回 `deepseek-flash`、`deepseek-v4-pro`；Key 有效 |
 | Core 管线（9 条，4 批） | 9 / 9 accepted；glossary v1 → v2（4 条 Candidate）；usage **15,189 tokens**（prompt 14,418 + completion 771，非估算）；一致性 0 issue；Validator 通过；二跑 0 请求 / 17 ms |
 | 真实 RimWorld 1.7 进程（自动更新触发，1 批） | 9 / 9 accepted；glossary v1（5 条）；usage **5,065 tokens**（4,417 + 648）；导出 9 条 / 2 个 XML；内存注入成功；一致性 0 issue |
+| 真实 1.7 + 社区汉化补丁 | 发现 1 个汉化补丁（keyed=2、defInjected=2）→ **复用 4 条**；仅对剩余 5 条调 DeepSeek（usage **4,458** = 3,947 + 511）；导出 9 条中 4 条保留【社区汉化】译文 |
 | 翻译示例 | `Only a knight of the Order may enter the crypt.` → `只有教团的骑士才能进入墓穴。` |
 | 请求特征 | `response_format: {"type":"json_object"}`；`thinking: {"type":"disabled"}`；Bearer；1M 上下文预算 |
 
@@ -81,6 +85,7 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 - UIInterceptor 的 `AutoTranslateOnUpdate` 在启动 10 秒后触发：`Detected updates for 1 mods` → `RCLE multi scan started` → `units: 9` → `budget: context=1000000 maxOut=8192 provider=DeepSeek` → batch accepted 9 → export → `Injected 6 system lines and 6 item definitions`。
 - 生成 `Keyed/rcle_real_gamefixture_AshenAbbey.xml`、`DefInjected/ThingDef/rcle_real_gamefixture_AutoTranslated.xml`；`run_summary.json`：itemsTranslated=9、failed=0、consistencyIssues=0。
 - 首轮夹具缺少 `<thingClass>` 触发原版 quicktest `ReadingPolicyDatabase` NRE；补 `thingClass=Thing` 后重跑干净通过（非 RCLE 缺陷）。
+- **社区汉化复用（实机）**：另加一个激活的汉化补丁 Mod（名称含「汉化」，提供 2 条 Keyed + 2 条 DefInjected 中文）。日志：`community translation index: 1 patch mod(s), keyed=2, defInjected=2, files=2` → `community translation reuse: imported=4` → `pending=5` → 仅 5 条进入 DeepSeek → `export: files=3 entries=9`。生成 XML 中 4 条保留【社区汉化】译文，AI 仅补其余 5 条；`run_summary` itemsTranslated=5、itemsReused=4；一致性 1 条 `newTermRetroactive` 复核提示（AI 术语「the Order→教团」与社区用词「修会」不同，不覆盖）。
 - 测试后已删除临时夹具、测试语言包、含 Key 的 `smoke_save`；用户原 `ModsConfig.xml` 未改动。`AI_TranslationCore` 保留在游戏 `Mods/`，未在原配置启用。
 
 ## 构建 / 兼容
@@ -92,8 +97,8 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 | `RCLE.Core` net48 + C# 7.3 临时工程 | 0 error |
 | .NET 10 程序集加载 | 626 类型；14 个关键类型 OK；`RcleFeature.GetTargetSpec / GetDataRoot` 可调用 |
 | 安装包 | `1.7/Assemblies` 含 DLL + Newtonsoft 13.0.4 + LICENSE；`LoadFolders` v1.7；About 1.7 / Harmony 依赖 |
-| 最终 DLL | `1,028,096` 字节；SHA-256 `80CBB618A8FCBEFBDC77FB1CA78D8E8D9499991BD303550EEF097FB6E3BD43CE` |
-| 最终 zip | `RCLE-AI_TranslationCore-4.9.1-rw17.zip`（`4,034,771` 字节）；SHA-256 `059F030193AE3FA4C5F50CF89B5A019B7E966A17C2385CD68F5491E3D1996920` |
+| 最终 DLL | `1,033,216` 字节；SHA-256 `E49EE6F169A343088141543CA2A1CBE41763F4C9E3E6D52E554669CA0AC6E675` |
+| 最终 zip | `RCLE-AI_TranslationCore-4.9.1-rw17.zip`（`4,036,750` 字节）；SHA-256 `EDCC539A33F7F4A3B15BFFECE3FDFC7DB924CC7899920A003C69C3CAFB230F05` |
 
 ## 未验证 / 限制
 

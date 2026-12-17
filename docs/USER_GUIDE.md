@@ -28,13 +28,16 @@
 1. 读取 About、PublishedFileId、README / CHANGELOG / 说明文档、依赖、LoadFolders、Defs、Languages、DLL 标识（只采标识，不读字符串当文本）。
 2. 可选：Steam 公开 `GetPublishedFileDetails`；失败 / 超时回退本地与缓存。
 3. 建立 / 更新 Profile（版本、证据、置信度、人工字段）。
-4. 扫描 Keyed 与 Defs 纯文本叶子；已有目标语言译文的条目跳过。
-5. 旧 `!Translation_AI_Pack` 该 Mod 译文只读导入为 `imported`（源文未变时不被 AI 覆盖）。
-6. 按模型窗口动态分批：同文件 → 同 Def → 相邻字段；label / description 尽量同批；单 Def 过大才拆。
-7. 每批请求携带 Profile / 术语表版本 / 批次 / 条目上下文；按 ID 回传；严格校验。
-8. 无效条目单独重试；仍失败写入失败记录，不阻塞其余批次。
-9. 每批接受后追加术语；下一批继承新版本。全部完成后做一致性检查（只读报告，不改历史译文）。
-10. 导出标准 XML 到 `!Translation_AI_Pack`（先备份、原子写），并触发内存热加载。
+4. 扫描 Keyed 与 Defs 纯文本叶子；该 Mod 自带的目标语言（中文）Keyed / DefInjected 已有键跳过。
+5. **社区汉化补丁复用**：激活的其他 Mod 若被原项目启发式识别为翻译补丁（名称 / 包名含「汉化」「翻译」「translation」「language」「中文」等），读取其目标语言 Keyed / DefInjected，按 key 复用；有效译文优先于 AI，缺 `{0}` 等无效译文跳过。识别范围见下文限制。
+6. 旧 `!Translation_AI_Pack` 该 Mod 译文只读导入为 `imported`（已有社区译文时保留社区；源文未变时不被 AI 覆盖）。
+7. 按模型窗口动态分批：同文件 → 同 Def → 相邻字段；label / description 尽量同批；单 Def 过大才拆。
+8. 每批请求携带 Profile / 术语表版本 / 批次 / 条目上下文；按 ID 回传；严格校验。
+9. 无效条目单独重试；仍失败写入失败记录，不阻塞其余批次。
+10. 每批接受后追加术语；下一批继承新版本。全部完成后做一致性检查（只读报告，不改历史译文）。
+11. 导出标准 XML 到 `!Translation_AI_Pack`（先备份、原子写），并触发内存热加载。
+
+优先级：**原生目标语言 > 已安装社区汉化补丁 > 旧本地包 > RCLE AI / 复用记忆**；人工 `manual` / `manualLocked` 永远优先。社区补丁只读不修改；RCLE 仍只写独立语言包。
 
 再次运行只处理新增或源文 hash 变化的条目；人工编辑即使源文变化也保留。失败条目下次运行自动重试。
 
@@ -67,6 +70,8 @@
 | `apiConfig:NoReadyApiConfig` | 检查 API Key、Enabled、模型已填 |
 | 选了 DeepL | DeepL 不支持上下文协议，自动回退旧管线 |
 | 目标语言是日 / 韩 / 俄等 | 未注册语言自动回退旧管线；可在 `TargetLanguages.Register` 扩展 |
+| 已订阅独立汉化 Mod | 补丁名称 / 包名命中「汉化 / 翻译 / translation / language / 中文」等启发式 → 按 key 复用，不再送 AI；不命中的补丁无法自动识别 |
+| 一个 Mod 只翻了一部分 | 已覆盖的 key 复用社区译文，其余由 AI 补；Batch 页看失败 / 待译统计 |
 | Steam 简介缺失 | 检查网络 / PublishedFileId；失败仍可用本地资料（置信度较低） |
 | 某条目失败 | 看 Batch 页失败原因（多为保护标记校验）；工作台处理或改原文后重跑 |
 | 术语冲突 | Glossary 底部冲突列表 → 采纳提案或驳回 |
@@ -76,7 +81,8 @@
 ## 边界
 
 - 1.7 为 RCLE 集成目标；旧 1.5 / 1.6 不重建。
-- Defs 混合内容 / 属性 / DLL 字符串不作可译文本。
+- **不会保证 100% 可显示字段**：静态扫描覆盖标准 Keyed / Defs 纯文本叶子；非标准语言目录、只有英文 DefInjected 而无 Defs 的文本、Defs 混合内容 / 属性、DLL 硬编码字符串、运行时动态拼接文本可能漏。旧 Harmony UI 拦截可补部分渲染文本，但默认关闭，且不是全覆盖。
+- 社区补丁识别基于旧名称 / 包名启发式，不是精确依赖解析；不命中关键词的汉化补丁可能不被复用。
 - 来源识别基于已扫描单元的精确文本索引；歧义 / 未知使用中性上下文。
 - 真实 API / 实机结果见 [TEST_REPORT.md](TEST_REPORT.md)；游戏内 RCLE 分页点击未通过 CUA 验证。
 - 数据迁移 / 备份见 [DATA_MIGRATION_AND_BACKUP.md](DATA_MIGRATION_AND_BACKUP.md)。

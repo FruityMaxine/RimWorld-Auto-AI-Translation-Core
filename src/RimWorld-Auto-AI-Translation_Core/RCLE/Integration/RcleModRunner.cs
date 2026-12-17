@@ -112,6 +112,17 @@ namespace AutoTranslator_Core.Rcle.Integration
                 var units = scan.Units ?? new List<TranslationUnit>();
                 log("units: " + units.Count + " (keyed=" + scan.KeyedCount + ", defs=" + scan.DefCount + ", nativeTargetSkipped=" + scan.NativeTargetSkipped + ")");
 
+                // Priority: native target-language files (already skipped by ModUnitScanner) > active
+                // community translation-patch mods > existing local pack (imported below) > AI.
+                // Community values are only imported for units without a human-owned record; an old
+                // AI record may be replaced. Invalid/untranslated values are skipped so AI fills them.
+                try
+                {
+                    var communityIndex = RcleCommunityPatchBridge.GetIndex(targetFolder);
+                    communityIndex.ImportIntoStore(units, state.Store, spec.Code, log);
+                }
+                catch (Exception ex) { log("community translation import failed: " + ex.Message); }
+
                 int imported = RcleLegacyImporter.ImportFromPack(RcleFeature.GetPackRoot(), targetFolder, spec.Code, packageId, units, state.Store, log);
                 if (imported > 0) log("imported legacy translations: " + imported);
 

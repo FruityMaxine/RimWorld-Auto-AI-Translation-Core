@@ -1,0 +1,15 @@
+{
+  "modPackageId": "rcle.real.gamefixture",
+  "status": "completed",
+  "batchesExecuted": 0,
+  "itemsConsidered": 9,
+  "itemsReused": 4,
+  "itemsTranslated": 5,
+  "itemsFailed": 0,
+  "glossaryVersion": 1,
+  "conflictsCreated": 0,
+  "consistencyIssues": 1,
+  "startedAtUtc": "2026-12-17T03:18:31.759Z",
+  "completedAtUtc": "2026-12-17T03:18:33.773Z",
+  "failures": []
+}

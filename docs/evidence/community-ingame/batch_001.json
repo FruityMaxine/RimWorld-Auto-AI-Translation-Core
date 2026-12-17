@@ -1,0 +1,29 @@
+{
+  "batchId": "batch_001",
+  "modPackageId": "rcle.real.gamefixture",
+  "targetLanguage": "zh-CN",
+  "batchIndex": 1,
+  "totalBatchesAtPlanning": 1,
+  "status": "completed",
+  "glossaryVersionUsed": 0,
+  "glossaryVersionAfter": 1,
+  "itemCount": 5,
+  "acceptedCount": 5,
+  "failedCount": 0,
+  "retriedItems": 0,
+  "attemptCount": 1,
+  "estimatedInputTokens": 4775,
+  "estimatedOutputTokens": 286,
+  "usage": {
+    "promptTokens": 3947,
+    "completionTokens": 511,
+    "totalTokens": 4458,
+    "estimated": false
+  },
+  "provider": "DeepSeek",
+  "model": "deepseek-flash",
+  "failures": [],
+  "startedAtUtc": "2026-12-17T03:18:31.807Z",
+  "completedAtUtc": "2026-12-17T03:18:33.751Z",
+  "retriedUnitIds": []
+}

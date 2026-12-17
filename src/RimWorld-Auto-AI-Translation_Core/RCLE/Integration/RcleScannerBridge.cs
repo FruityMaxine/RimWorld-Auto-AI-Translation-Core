@@ -73,6 +73,8 @@ namespace AutoTranslator_Core.Rcle.Integration
             AutoTranslatorSettings.ResetPipelineCancellation();
             AutoTranslatorSettings.IsRunning = true;
             AutoTranslatorMod.Settings.SessionCharCount = 0;
+            // A new scan may follow a mod-list change: rebuild the community translation index lazily.
+            RcleCommunityPatchBridge.Invalidate();
             settings.CurrentProgress = 0f;
             settings.SubProgress = 0f;
             settings.SubTaskName = "";

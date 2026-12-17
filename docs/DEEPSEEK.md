@@ -54,6 +54,13 @@
 - 生成文件：`Keyed/rcle_real_gamefixture_AshenAbbey.xml` 与 `DefInjected/ThingDef/rcle_real_gamefixture_AutoTranslated.xml`；`run_summary` itemsTranslated=9、failed=0、consistencyIssues=0。
 - 示例译文：`Only a knight of the Order may enter the crypt.` → `只有教团的骑士才能进入墓穴。`
 
+### 3) 社区汉化补丁复用（同一夹具 + 独立补丁 Mod）
+
+- 另加激活的社区补丁（名称含「汉化」，2 条 Keyed + 2 条 DefInjected 中文）。
+- 实机日志：`community translation index: 1 patch mod(s), keyed=2, defInjected=2, files=2` → `community translation reuse: imported=4` → `pending=5`。
+- 只对剩余 5 条调用 DeepSeek：prompt 3,947 + completion 511 = **4,458 tokens**；最终导出 9 条，其中 4 条保留【社区汉化】译文。
+- 一致性检查 1 条 `newTermRetroactive` 复核提示（社区「修会」vs AI 术语「教团」），不覆盖社区译文。
+
 > 独立运行的模型用词可能不同（如 `Order` 一次译「教团」、一次译「修会」）；同一 Mod 内由术语表保持一致。这是真实 LLM 输出，未后期替换。
 
 测试报告与原始输出：`docs/TEST_REPORT.md`、`F:\RimMods\test_results\deepseek-*`（仓库外）。

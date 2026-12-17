@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "modPackageId": "rcle.real.gamefixture",
+  "version": 1,
+  "createdAtUtc": "2026-12-17T03:18:33.717Z",
+  "updatedAtUtc": "2026-12-17T03:18:33.717Z",
+  "previousContentHash": "",
+  "contentHash": "5b570fbcdd66d7ad3f2aa74544423be6af409a1643fac0adfafb41433585e13e",
+  "terms": [
+    {
+      "termId": "t_3d8b75850e35eb7c5911",
+      "modPackageId": "rcle.real.gamefixture",
+      "sourceTerm": "the Order",
+      "targetTerm": "教团",
+      "senseId": "ashes_order_knights",
+      "definition": "Ashen Abbey Mod 中的誓言骑士组织，由修道院长监督，守卫封印圣物匣。",
+      "domain": "organization",
+      "usageCondition": "指本 Mod 中的骑士教团时使用；the Order 大小写与定冠词形式不限。",
+      "examples": [
+        "The Order will remember your service.",
+        "swore an oath to the Order"
+      ],
+      "sourceEvidence": [
+        "batch_001",
+        "batch_001:u_afb3d5dcd6848b02e392",
+        "batch_001:u_513b8c5f750fa79da5b4"
+      ],
+      "confidence": 0.85,
+      "status": "Candidate",
+      "firstSeenVersion": 1,
+      "lastConfirmedVersion": 1,
+      "createdBy": "ai",
+      "updatedAtUtc": "2026-12-17T03:18:33.717Z",
+      "humanModified": false,
+      "usageCount": 0
+    },
+    {
+      "termId": "t_6d58aa53ad69cf09797a",
+      "modPackageId": "rcle.real.gamefixture",
+      "sourceTerm": "reliquary",
+      "targetTerm": "圣物匣",
+      "senseId": "reliquary_container",
+      "definition": "盛放圣徒遗骸或骨灰的装饰性宗教容器。",
+      "domain": "religion",
+      "usageCondition": "指盛放圣徒骨灰的宗教容器时使用。",
+      "examples": [
+        "Sealed Reliquary",
+        "An ornate reliquary said to hold the ashes of a fallen saint."
+      ],
+      "sourceEvidence": [
+        "batch_001",
+        "batch_001:u_d328f2a600073d9516a7",
+        "batch_001:u_6ea960e848b7f3a2a105",
+        "batch_001:u_c1990b69564efff9c7c9"
+      ],
+      "confidence": 0.9,
+      "status": "Candidate",
+      "firstSeenVersion": 1,
+      "lastConfirmedVersion": 1,
+      "createdBy": "ai",
+      "updatedAtUtc": "2026-12-17T03:18:33.717Z",
+      "humanModified": false,
+      "usageCount": 0
+    },
+    {
+      "termId": "t_42392aa8b8fb674296fe",
+      "modPackageId": "rcle.real.gamefixture",
+      "sourceTerm": "Abbot",
+      "targetTerm": "院长",
+      "senseId": "ashes_abbot",
+      "definition": "Ashen Abbey Mod 中监督修道院的宗教领袖。",
+      "domain": "religion",
+      "usageCondition": "指本 Mod 中看守修道院的院长时使用。",
+      "examples": [
+        "Abbot {0} asks for your help."
+      ],
+      "sourceEvidence": [
+        "batch_001",
+        "batch_001:u_afb3d5dcd6848b02e392"
+      ],
+      "confidence": 0.88,
+      "status": "Candidate",
+      "firstSeenVersion": 1,
+      "lastConfirmedVersion": 1,
+      "createdBy": "ai",
+      "updatedAtUtc": "2026-12-17T03:18:33.717Z",
+      "humanModified": false,
+      "usageCount": 0
+    }
+  ],
+  "conflicts": [],
+  "changeLog": [
+    {
+      "version": 1,
+      "atUtc": "2026-12-17T03:18:33.717Z",
+      "actor": "ai",
+      "operation": "ai.add",
+      "termId": "t_3d8b75850e35eb7c5911",
+      "batchId": "batch_001",
+      "sourceTerm": "the Order",
+      "senseId": "ashes_order_knights",
+      "newTarget": "教团",
+      "newStatus": "Candidate",
+      "note": "added AI candidate; evidence=3"
+    },
+    {
+      "version": 1,
+      "atUtc": "2026-12-17T03:18:33.717Z",
+      "actor": "ai",
+      "operation": "ai.add",
+      "termId": "t_6d58aa53ad69cf09797a",
+      "batchId": "batch_001",
+      "sourceTerm": "reliquary",
+      "senseId": "reliquary_container",
+      "newTarget": "圣物匣",
+      "newStatus": "Candidate",
+      "note": "added AI candidate; evidence=4"
+    },
+    {
+      "version": 1,
+      "atUtc": "2026-12-17T03:18:33.717Z",
+      "actor": "ai",
+      "operation": "ai.add",
+      "termId": "t_42392aa8b8fb674296fe",
+      "batchId": "batch_001",
+      "sourceTerm": "Abbot",
+      "senseId": "ashes_abbot",
+      "newTarget": "院长",
+      "newStatus": "Candidate",
+      "note": "added AI candidate; evidence=2"
+    }
+  ]
+}
