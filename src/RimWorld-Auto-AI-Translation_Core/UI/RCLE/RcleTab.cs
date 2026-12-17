@@ -28,7 +28,15 @@ namespace AutoTranslator_Core
         private static int _packPage;
         private static ModpackStats _packStats;
         private static string _packStatsLang;
-        private static float _packStatsRealtime = -999f;
+        private static List<string> _cachedPackageIds;
+        private static float _cachedPackageIdsRealtime = -999f;
+        private static GlossaryDocument _cachedGlossaryDoc;
+        private static string _cachedGlossaryKey;
+        private static float _cachedGlossaryRealtime = -999f;
+        private static ModStats _cachedBatchStats;
+        private static List<BatchRecord> _cachedBatches;
+        private static string _cachedBatchStatsKey;
+        private static float _cachedBatchStatsRealtime = -999f;
         private static string _editingTermId;
         private static string _editTarget;
         private static string _editDefinition;
@@ -109,10 +117,26 @@ namespace AutoTranslator_Core
             return _subTab;
         }
 
+        /// <summary>Called after runs / manual edits so the panels pick up new mods & versions.</summary>
+        public static void InvalidatePackageCache()
+        {
+            _cachedPackageIds = null;
+            _cachedGlossaryKey = null;
+            _cachedBatchStatsKey = null;
+            _packStats = null;
+        }
+
         private static List<string> GetPackages(RcleFeatureState state)
         {
-            try { return state.Layout.ListPackageIds().OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList(); }
-            catch { return new List<string>(); }
+            float now = Time.realtimeSinceStartup;
+            if (_cachedPackageIds != null && now - _cachedPackageIdsRealtime < 20f) return _cachedPackageIds;
+            try
+            {
+                _cachedPackageIds = state.Layout.ListPackageIds().OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
+                _cachedPackageIdsRealtime = now;
+            }
+            catch { _cachedPackageIds = new List<string>(); }
+            return _cachedPackageIds;
         }
 
         private static string GetModName(RcleFeatureState state, string packageId)
@@ -228,7 +252,18 @@ namespace AutoTranslator_Core
             if (packages.Count == 0) return;
             string pkg = _selectedPackageId;
             GlossaryDocument g = null;
-            try { g = state.GlossaryEngine.LoadOrCreate(pkg); } catch (Exception ex) { l.Label("术语表读取失败: " + ex.Message); return; }
+            try
+            {
+                float now = Time.realtimeSinceStartup;
+                if (_cachedGlossaryDoc == null || _cachedGlossaryKey != pkg || now - _cachedGlossaryRealtime > 3f)
+                {
+                    _cachedGlossaryDoc = state.GlossaryEngine.LoadOrCreate(pkg);
+                    _cachedGlossaryKey = pkg;
+                    _cachedGlossaryRealtime = now;
+                }
+                g = _cachedGlossaryDoc;
+            }
+            catch (Exception ex) { l.Label("术语表读取失败: " + ex.Message); return; }
             if (g == null) { l.Label("术语表为空"); return; }
             int openConflicts = g.Conflicts != null ? g.Conflicts.Count(c => c.Status == "Open") : 0;
             l.Label("专属术语表 v" + g.Version + " | 术语 " + (g.Terms != null ? g.Terms.Count : 0) + " | 未解决冲突 " + openConflicts + " | 作用域: mod:" + pkg + "（各 Mod 独立，不跨 Mod 共享）");
@@ -252,13 +287,18 @@ namespace AutoTranslator_Core
                 if (Verse.Widgets.ButtonText(new Rect(row.x, row.y, 74f, 23f), "编辑")) { _editingTermId = t.TermId; _editTarget = t.TargetTerm; _editDefinition = t.Definition; }
                 if (Verse.Widgets.ButtonText(new Rect(row.x + 78f, row.y, 74f, 23f), t.Status == GlossaryStatuses.Locked ? "解锁" : "锁定"))
                 {
-                    try { state.GlossaryEngine.LockTerm(g, t.TermId, "human"); } catch { try { state.GlossaryEngine.UnlockTerm(g, t.TermId, "human"); } catch { } }
+                    try
+                    {
+                        if (t.Status == GlossaryStatuses.Locked) state.GlossaryEngine.UnlockTerm(g, t.TermId, "human");
+                        else state.GlossaryEngine.LockTerm(g, t.TermId, "human");
+                    }
+                    catch { }
                     reload = true; break;
                 }
                 if (Verse.Widgets.ButtonText(new Rect(row.x + 156f, row.y, 74f, 23f), "批准")) { try { state.GlossaryEngine.ApproveTerm(g, t.TermId, "human"); } catch { } reload = true; break; }
                 if (Verse.Widgets.ButtonText(new Rect(row.x + 234f, row.y, 74f, 23f), "废弃")) { try { state.GlossaryEngine.DeprecateTerm(g, t.TermId, "human", "manual deprecate"); } catch { } reload = true; break; }
             }
-            if (reload) { _statusMessage = "术语表已更新（生成新版本）。"; return; }
+            if (reload) { _cachedGlossaryKey = null; _statusMessage = "术语表已更新（生成新版本）。"; return; }
 
             if (!string.IsNullOrEmpty(_editingTermId))
             {
@@ -270,7 +310,7 @@ namespace AutoTranslator_Core
                 Rect erow = l.GetRect(28f);
                 if (Verse.Widgets.ButtonText(new Rect(erow.x, erow.y, 110f, 25f), "保存人工修改"))
                 {
-                    try { state.GlossaryEngine.EditTerm(g, _editingTermId, "human", _editTarget, _editDefinition, null, null, false); _editingTermId = null; _statusMessage = "术语人工修改已保存。"; }
+                    try { state.GlossaryEngine.EditTerm(g, _editingTermId, "human", _editTarget, _editDefinition, null, null, false); _editingTermId = null; _cachedGlossaryKey = null; _statusMessage = "术语人工修改已保存。"; }
                     catch (Exception ex) { _statusMessage = "修改失败: " + ex.Message; }
                 }
                 if (Verse.Widgets.ButtonText(new Rect(erow.x + 116f, erow.y, 80f, 25f), "取消")) _editingTermId = null;
@@ -303,6 +343,7 @@ namespace AutoTranslator_Core
                             Confidence = 1.0
                         }, "human", true);
                         _newSource = _newTarget = _newSense = _newDefinition = "";
+                        _cachedGlossaryKey = null;
                         _statusMessage = "已新增人工锁定术语。";
                     }
                     catch (Exception ex) { _statusMessage = "新增失败: " + ex.Message; }
@@ -319,9 +360,9 @@ namespace AutoTranslator_Core
                 l.Label("[" + c.SourceTerm + " / " + c.SenseId + "] 已有: " + c.ExistingTarget + " ≠ 提案: " + c.ProposedTarget + " | batch=" + c.BatchId);
                 Rect cr = l.GetRect(25f);
                 if (Verse.Widgets.ButtonText(new Rect(cr.x, cr.y, 110f, 23f), "采纳提案(人工)"))
-                { try { state.GlossaryEngine.ResolveConflict(g, c.ConflictId, "human", true, "human accepted proposal"); } catch { } _statusMessage = "冲突已处理（生成新版本）。"; return; }
+                { try { state.GlossaryEngine.ResolveConflict(g, c.ConflictId, "human", true, "human accepted proposal"); } catch { } _cachedGlossaryKey = null; _statusMessage = "冲突已处理（生成新版本）。"; return; }
                 if (Verse.Widgets.ButtonText(new Rect(cr.x + 116f, cr.y, 80f, 23f), "驳回"))
-                { try { state.GlossaryEngine.ResolveConflict(g, c.ConflictId, "human", false, "human dismissed"); } catch { } _statusMessage = "冲突已驳回。"; return; }
+                { try { state.GlossaryEngine.ResolveConflict(g, c.ConflictId, "human", false, "human dismissed"); } catch { } _cachedGlossaryKey = null; _statusMessage = "冲突已驳回。"; return; }
             }
             if (conflicts.Count > 6)
             {
@@ -340,7 +381,25 @@ namespace AutoTranslator_Core
             if (packages.Count == 0) return;
             string pkg = _selectedPackageId;
             var spec = RcleFeature.GetTargetSpec();
-            ModStats stats = state.Stats.GetModStats(pkg, spec.Code, GetModName(state, pkg));
+            // Stats and batch records touch many files; cache them briefly so IMGUI redraws stay cheap.
+            ModStats stats;
+            List<BatchRecord> batches;
+            float statsNow = Time.realtimeSinceStartup;
+            string statsKey = pkg + "|" + spec.Code;
+            if (_cachedBatchStats == null || _cachedBatchStatsKey != statsKey || statsNow - _cachedBatchStatsRealtime > 3f)
+            {
+                stats = state.Stats.GetModStats(pkg, spec.Code, GetModName(state, pkg));
+                batches = state.Store.LoadBatches(pkg);
+                _cachedBatchStats = stats;
+                _cachedBatches = batches;
+                _cachedBatchStatsKey = statsKey;
+                _cachedBatchStatsRealtime = statsNow;
+            }
+            else
+            {
+                stats = _cachedBatchStats;
+                batches = _cachedBatches ?? new List<BatchRecord>();
+            }
             l.Label("当前 Mod: " + stats.ModName + " [" + pkg + "]");
             l.Label("已完成译文 " + stats.UnitsTranslated + " / " + stats.UnitsTotal + " | 待翻译 " + stats.UnitsPending + " | 失败条目 " + stats.FailedItems + " | 覆盖率 " + (stats.Coverage * 100.0).ToString("0.0", CultureInfo.InvariantCulture) + "%");
             l.Label("术语表 v" + stats.GlossaryVersion + " | 术语 " + stats.GlossaryTerms + " | 未解决冲突 " + stats.OpenConflicts + " | 批次完成 " + stats.BatchesCompleted + " | 批次失败 " + stats.BatchesFailed);
@@ -348,7 +407,6 @@ namespace AutoTranslator_Core
             l.Label("API 配置: " + (AutoTranslatorAPI.HasAnyReadyConfig() ? "已配置就绪" : "未配置") + "（提示词与批次上下文会随每次请求发送；成本估算需按你的模型单价自行折算，UI 不伪造价格）");
             if (!string.IsNullOrEmpty(stats.LastRunStatus) && stats.FailedItems > 0) l.Label("失败条目记录（重新运行会自动重试未成功条目）：");
 
-            var batches = state.Store.LoadBatches(pkg);
             int pages = Math.Max(1, (batches.Count + 7) / 8);
             if (_batchPage >= pages) _batchPage = pages - 1;
             if (_batchPage < 0) _batchPage = 0;
@@ -390,13 +448,12 @@ namespace AutoTranslator_Core
         {
             _packStats = state.Stats.GetModpackStats(spec.Code);
             _packStatsLang = spec.Code;
-            _packStatsRealtime = Time.realtimeSinceStartup;
         }
 
         private static void DrawModpack(Listing_Standard l, RcleFeatureState state)
         {
             var spec = RcleFeature.GetTargetSpec();
-            if (_packStats == null || _packStatsLang != spec.Code || Time.realtimeSinceStartup - _packStatsRealtime > 8f)
+            if (_packStats == null || _packStatsLang != spec.Code)
                 RefreshPackStats(state, spec);
             var s = _packStats;
             if (s == null) { l.Label("统计暂不可用"); return; }

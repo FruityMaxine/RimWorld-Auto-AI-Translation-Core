@@ -123,6 +123,7 @@ namespace AutoTranslator_Core.Rcle.Integration
                 ResolverCache.Clear();
                 ResolverUnitCounts.Clear();
             }
+            try { AutoTranslator_Core.RcleTab.InvalidatePackageCache(); } catch { }
         }
 
         public static void ResetForTests()

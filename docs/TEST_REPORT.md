@@ -133,11 +133,11 @@
 
 | 验证 | 结果 |
 |---|---|
-| `dotnet build ...RW17.csproj -c Release`（net10.0，引用本机 RimWorld 1.7 + Harmony 1.7） | **0 errors，2 warnings**（均为原项目 `ServicePointManager` SYSLIB0014 过时警告）；成功生成 1,027,072 字节 DLL |
+| `dotnet build ...RW17.csproj -c Release`（net10.0，引用本机 RimWorld 1.7 + Harmony 1.7） | **0 errors，2 warnings**（均为原项目 `ServicePointManager` SYSLIB0014 过时警告）；成功生成 1,027,584 字节 DLL（最终含 RCLE 页缓存/解锁按钮修正的构建） |
 | 同一 RW17 构建加 `-p:LangVersion=7.3` | **0 errors**（全部 RCLE 新代码与集成代码在 C# 7.3 语法下可编译） |
 | RCLE Core 用临时 `net48` + `LangVersion=7.3` 工程（`Microsoft.NETFramework.ReferenceAssemblies 1.0.3` + Newtonsoft 13.0.4，仅 Core） | **0 errors**（证明 Core 不依赖 .NET 10 专属 API；完整旧主工程因旧 Unity/含硬编码依赖未重建） |
 | .NET 10 程序集加载冒烟（自定义 AssemblyLoadContext，引用游戏根目录与 Harmony 1.7 目录） | 加载 626 个类型；关键类型（AutoTranslatorMod、RcleTab、RcleFeature、RcleModRunner、RcleStore、TranslationOrchestrator、RcleHttpTransport 等 14 个）全部 `OK`；调用 `RcleFeature.GetTargetSpec`/`GetDataRoot` 成功 |
-| `scripts/build-rw17.ps1` / `package-rw17.ps1` | 运行成功；`rimworld-mods/AI_TranslationCore/1.7/Assemblies/` 含 DLL（1,027,072 B）+ Newtonsoft.Json 13.0.4（723,368 B）；DLL SHA-256 `347A27D2804870785007C1256E8319CD1EFD66E452B6291E30FD92546C52F39B`（最终构建） |
+| `scripts/build-rw17.ps1` / `package-rw17.ps1` | 运行成功；`rimworld-mods/AI_TranslationCore/1.7/Assemblies/` 含 DLL（1,027,584 B）+ Newtonsoft.Json 13.0.4（723,368 B）；DLL SHA-256 `E6FDC474E5609EDAD923F6A10D53E03B5D66607B48CF0D313D4C7A9BEF81DDE4`（最终构建）；`dist/RCLE-AI_TranslationCore-4.9.1-rw17.zip` SHA-256 `85727FDB9FF2DAAFA9DA1FE680024935F41F301694D4A7EE642F3154097CC3D9` |
 | 新测试工程编译 | 0 error（完整 `RCLE.Tests` 可编译运行） |
 
 ## 5. 实机 smoke（RimWorld 1.7）— 已完成的部分与未完成的部分
@@ -153,8 +153,9 @@
   - `2026-12-17 10:54:06.198 INFO [Verse] [AutoTranslationCore] Keyed memory prewarm: Injected 3 Keyed & 0 Defs without restart. Cleared 0 Keyed & 0 Defs. Package=<full>`（旧内存注入路径在 1.7 上实际执行）
 - 日志还确认 `Config/Mod_AI_TranslationCore_AutoTranslatorMod.xml` 被正常写出（旧设置项成功序列化；新 RCLE 字段带默认值加载）。
 - 启动约 22 秒后完成 mod 装配并执行启动内存注入；当时进程 `Responding=True`，之后日志不再新增（未截图确认具体界面；不据此断言已进入可操作地图）。测试结束后只终止了本次启动的 PID 12188；日志副本保存为 `F:\RimMods\test_results\Player.smoke-12188.log`。
+- **最终构建重跑**：在 RCLE 页缓存/解锁按钮修正并重新打包后，用同样的隔离配置再次启动（PID 26036）。日志确认同样成功：`10:57:59.769 Harmony Mod v3.0.5.0`、`10:58:05.107 [AutoTranslationCore] Dynamic UI interceptor activated!`、`10:58:09.969 PlayDataLoader.Loaded fallback detected; queuing startup memory drop.`、`10:58:09.974 Keyed memory prewarm: Injected 3 Keyed & 0 Defs without restart.`。仅终止本次启动的 PID 26036；最终构建日志副本 `F:\RimMods\test_results\Player.smoke-final.log`。
 - **未能完成**（如实记录，不作为通过项）：通过 CUA 尝试获取 RimWorld 窗口时，Computer-Use 的访问审批请求超时（`APP_ACCESS_TIMED_OUT`，本会话审批提示被禁用），未能截屏或点击设置页验证 RCLE 分页渲染；因此未完成“游戏内打开 RCLE 分页/点击扫描/调用真实 API/生成包并热加载/运行时 UI 译文替换”的实机全链路测试。没有使用真实 API Key（避免消耗用户额度/泄露）。
-- 现有用户游戏进程 PID 31668 在我们测试前后一直存在（占用约 7.8 GB 工作集，`Responding=False`，CPU 持续累积）；我们未终止它、也未能诊断其状态（可能因 2076 个 Mod 的原始会话本身卡顿/被遮罩）；我们的第二实例使用独立存档目录并已退出。建议用户如觉得卡顿自行重启原游戏。
+- 测试前存在的旧游戏进程 PID 31668（约 7.8 GB 工作集，`Responding=False`，CPU 持续累积）在第一次 smoke 后仍存在；在第二次 smoke 结束前后再次检查时它已不在进程列表中。我的命令只对本次启动的 PID 12188 / 26036 执行了 Stop-Process，未对 31668 执行停止；其退出原因未能确认（可能与长时间未响应/资源压力有关，也可能有其他外部原因）。如用户在该进程中有未保存进度，请检查游戏自动存档；这属于本次实机测试的环境影响，特此如实说明。两次测试后当前无 RimWorld 进程；`AI_TranslationCore` 已复制到游戏的 `Mods/` 目录但**未**写入用户的 `ModsConfig.xml`，用户原 Mod 配置未被本次测试改动（测试使用独立的 `smoke_save\Config\ModsConfig.xml`）。
 
 ## 6. 未覆盖 / 已知限制（不得当作已通过）
 

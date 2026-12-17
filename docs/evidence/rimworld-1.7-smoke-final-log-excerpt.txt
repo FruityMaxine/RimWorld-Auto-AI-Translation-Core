@@ -1,0 +1,43 @@
+RimWorld 1.7 real-process smoke evidence — FINAL build (excerpt)
+===============================================================
+Build: DLL SHA-256 E6FDC474E5609EDAD923F6A10D53E03B5D66607B48CF0D313D4C7A9BEF81DDE4
+       zip SHA-256 85727FDB9FF2DAAFA9DA1FE680024935F41F301694D4A7EE642F3154097CC3D9
+Source log: C:\Users\28441\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player.log
+Full copy (outside repo): F:\RimMods\test_results\Player.smoke-final.log
+Command: F:\SteamLibrary\steamapps\common\RimWorld\RimWorld.exe -quicktest -savedatafolder=F:\RimMods\smoke_save
+Isolated ModsConfig active: ludeon.rimworld, brrainz.harmony, auto.aitranslation.core
+Process PID 26036 (closed after the smoke; the user's ModsConfig.xml was not edited)
+
+--- exact log lines (selected, timestamps kept) ---
+
+=== Waylith log ===
+Started:   2026-12-17 10:57:52.550 +08:00
+Version:   1.7.5041.1065
+Runtime:   .NET 10.0.15-waylithclr.dev
+Process:   pid 26036
+Command:   F:\SteamLibrary\steamapps\common\RimWorld\RimWorld.dll -quicktest -savedatafolder=F:\RimMods\smoke_save
+
+2026-12-17 10:57:59.769  INFO [Verse] Harmony Mod v3.0.5.0; Harmony library v3.0.0.0-rc.11
+...
+2026-12-17 10:58:05.107  INFO [Verse] [AutoTranslationCore] Dynamic UI interceptor activated! Background cache system starting...
+    at AutoTranslator_Core.UIInterceptor..cctor() [0x2F1]
+    ...
+    at Verse.StaticConstructorOnStartupUtility.CallAll() [0x1F]
+...
+2026-12-17 10:58:09.969  INFO [Verse] [AutoTranslationCore] PlayDataLoader.Loaded fallback detected; queuing startup memory drop.
+    at AutoTranslator_Core.AutoTranslator_StartupHook.PollForLoadedPlayData() [0x2F]
+    at AutoTranslator_Core.AutoTranslator_PumpBehaviour.Update() [0x2A]
+...
+2026-12-17 10:58:09.974  INFO [Verse] [AutoTranslationCore] Keyed memory prewarm: Injected 3 Keyed & 0 Defs without restart. Cleared 0 Keyed & 0 Defs. Package=<full>
+    at AutoTranslator_Core.AutoTranslatorScanner.FinishMemoryDropApply(MemoryDropApplyState state, Boolean success) [0x1E7]
+...
+
+--- end excerpt ---
+
+Scope of this evidence: the real RimWorld 1.7 Waylith runtime loaded the final net10.0 mod assembly together
+with Harmony 3.0.5, ran the mod's static constructor (which installs the UI interceptor Harmony patches and
+background workers), ran the startup pump on the Waylith frame loop and completed the legacy Keyed memory
+injection. It does NOT claim that the RCLE settings tab was clicked, that a real API was called, that a
+generated language pack was loaded by the game, or that runtime UI replacement was observed in-game.
+See docs/TEST_REPORT.md sections 5 and 6 for the honest list of unverified items and the note about the
+pre-existing (unrelated) game process PID 31668 that was no longer running after the second smoke.
