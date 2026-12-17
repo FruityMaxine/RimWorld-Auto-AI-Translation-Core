@@ -114,6 +114,15 @@ namespace AutoTranslator_Core
         public bool TranslateWorkbenchModNames = false;
         public bool ShowWorldMainButton = true;
 
+        // RCLE (RimWorld Context-aware AI Localization Engine) settings.
+        // Added 2026-12-17: structured context pipeline for RimWorld 1.7.
+        public bool RcleEnabled = true;
+        public string RcleProjectName = "RimWorld Modpack";
+        public bool RcleSteamMetadataEnabled = true;
+        // 0 = auto (model-name heuristic). Both overrides affect token-aware batching only.
+        public int RcleContextWindowOverride = 0;
+        public int RcleMaxOutputTokensOverride = 0;
+
         // 這個欄位保存 TotalCharCount 的執行狀態或快取資料。
         // EN: This field stores total char count runtime state or cached data.
         public long TotalCharCount = 0;
@@ -397,6 +406,11 @@ namespace AutoTranslator_Core
             Scribe_Values.Look(ref EnableUIErrorLogInterception, "EnableUIErrorLogInterception", false);
             Scribe_Values.Look(ref TranslateWorkbenchModNames, "TranslateWorkbenchModNames", false);
             Scribe_Values.Look(ref ShowWorldMainButton, "ShowWorldMainButton", true);
+            Scribe_Values.Look(ref RcleEnabled, "RcleEnabled", true);
+            Scribe_Values.Look(ref RcleProjectName, "RcleProjectName", "RimWorld Modpack");
+            Scribe_Values.Look(ref RcleSteamMetadataEnabled, "RcleSteamMetadataEnabled", true);
+            Scribe_Values.Look(ref RcleContextWindowOverride, "RcleContextWindowOverride", 0);
+            Scribe_Values.Look(ref RcleMaxOutputTokensOverride, "RcleMaxOutputTokensOverride", 0);
             Scribe_Values.Look(ref MaxThreads, "MaxThreads", 3);
             Scribe_Values.Look(ref ShowOriginalUI, "ShowOriginalUI", false);
             Scribe_Collections.Look(ref ApiConfigs, "ApiConfigs", LookMode.Deep);

@@ -31,6 +31,14 @@ namespace AutoTranslator_Core
                 return;
             }
 
+            // RCLE (added 2026-12-17): context-aware structured pipeline for RimWorld 1.7.
+            // The legacy implementation below stays available when the feature/setting is off.
+            if (AutoTranslator_Core.Rcle.Integration.RcleFeature.UseRclePipeline)
+            {
+                AutoTranslator_Core.Rcle.Integration.RcleScannerBridge.StartSingle(targetMod);
+                return;
+            }
+
             AutoTranslatorMod.Settings.SessionCharCount = 0;
             ResetValidationStats();
 
@@ -355,6 +363,13 @@ namespace AutoTranslator_Core
         // EN: This method starts full scan.
         public static void StartFullScan()
         {
+            // RCLE (added 2026-12-17): context-aware structured pipeline for RimWorld 1.7.
+            if (AutoTranslator_Core.Rcle.Integration.RcleFeature.UseRclePipeline)
+            {
+                AutoTranslator_Core.Rcle.Integration.RcleScannerBridge.StartFull();
+                return;
+            }
+
             AutoTranslatorMod.Settings.SessionCharCount = 0;
             ResetValidationStats();
             AutoTranslatorSettings.IsRunning = true;
@@ -528,6 +543,13 @@ namespace AutoTranslator_Core
                               (includeOfficialGamePackages || !IsOfficialBaseGameOrDlcPackage(mod.PackageId)))
                 .ToList();
             if (targetMods.Count == 0) return;
+
+            // RCLE (added 2026-12-17): context-aware structured pipeline for RimWorld 1.7.
+            if (AutoTranslator_Core.Rcle.Integration.RcleFeature.UseRclePipeline)
+            {
+                AutoTranslator_Core.Rcle.Integration.RcleScannerBridge.StartMulti(targetMods, includeOfficialGamePackages);
+                return;
+            }
 
             AutoTranslatorMod.Settings.SessionCharCount = 0;
             ResetValidationStats();

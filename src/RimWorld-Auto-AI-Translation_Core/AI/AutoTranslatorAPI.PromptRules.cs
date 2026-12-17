@@ -58,7 +58,8 @@ Your SOLE task is to translate every string in the provided JSON array into {rul
 5. RimWorld grammar variables are NOT code by themselves. If a sentence contains variables such as [PAWN_nameDef], [PAWN_pronoun], [PAWN_objective], [PAWN_possessive], [INITIATOR_nameDef], or [RECIPIENT_nameDef], translate all surrounding natural-language prose and keep only the bracketed variables unchanged.
 
 [TRANSLATION CONTEXT & STYLE]
-- The game setting is Sci-Fi, Survival, and Hardcore. Use terminology consistent with the RimWorld community.
+- The base game is RimWorld. Use neutral, community-consistent RimWorld terminology, and translate the text that is given.
+- Do NOT assume a fixed genre or tone. RimWorld mods may be medieval, fantasy, horror, industrial, modern, or science fiction. In this legacy array request no mod profile is attached, so infer the setting only from the text itself and never add genre-specific assumptions.
 {rule.Specifics}
 
 [VARIABLES & SPECIAL CHARACTERS PROTECTION (CRITICAL)]

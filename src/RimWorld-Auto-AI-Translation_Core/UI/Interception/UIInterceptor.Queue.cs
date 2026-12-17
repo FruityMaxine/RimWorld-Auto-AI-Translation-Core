@@ -325,7 +325,26 @@ namespace AutoTranslator_Core
                         }
                         if (batch.Count > 0)
                         {
-                            var translatedBatch = await AutoTranslatorAPI.TranslateBatchAsync(batch);
+                            // RCLE (added 2026-12-17): if known from the scanned unit index, the string is
+                            // translated with that mod's profile + glossary; unknown text uses neutral
+                            // context. Existing safety, queue, cache and throttling stay in charge.
+                            List<string> translatedBatch = null;
+                            if (AutoTranslator_Core.Rcle.Integration.RcleFeature.UseRclePipeline)
+                            {
+                                try
+                                {
+                                    translatedBatch = await AutoTranslator_Core.Rcle.Integration.RcleRuntimeBridge.TryTranslateBatchAsync(batch);
+                                }
+                                catch (Exception rcleEx)
+                                {
+                                    Verse.Log.Warning("[RCLE] runtime bridge fallback: " + rcleEx.Message);
+                                    translatedBatch = null;
+                                }
+                            }
+                            if (translatedBatch == null || translatedBatch.Count != batch.Count)
+                            {
+                                translatedBatch = await AutoTranslatorAPI.TranslateBatchAsync(batch);
+                            }
                             if (translatedBatch != null && translatedBatch.Count == batch.Count)
                             {
                                 bool hasNewCache = false;
@@ -339,10 +358,12 @@ namespace AutoTranslator_Core
                                         Cache[originalCacheKey] = translated;
                                         hasNewCache = true;
                                     }
-                                    else
+                                    else if (!string.IsNullOrEmpty(translatedBatch[i]))
                                     {
                                         RememberIgnored(original);
                                     }
+                                    // Empty/null result entries are transient failures: release the pending
+                                    // marker only, so the text can be retried instead of being ignored forever.
                                     PendingTranslations.TryRemove(originalCacheKey, out _);
                                 }
                                 if (hasNewCache) ClearRenderDecisionCache();

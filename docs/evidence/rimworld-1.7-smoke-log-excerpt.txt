@@ -1,0 +1,46 @@
+RimWorld 1.7 real-process smoke evidence (excerpt)
+==================================================
+Source: C:\Users\28441\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player.log
+Copied from the isolated second instance launched 2026-12-17 10:53:42 (PID 12188), then closed.
+Command: F:\SteamLibrary\steamapps\common\RimWorld\RimWorld.exe -quicktest -savedatafolder=F:\RimMods\smoke_save
+Mods active (isolated ModsConfig.xml): ludeon.rimworld, brrainz.harmony, auto.aitranslation.core
+Full log copy (outside repo): F:\RimMods\test_results\Player.smoke-12188.log
+
+--- exact log lines (timestamps omitted paths unchanged) ---
+
+=== Waylith log ===
+Started:   2026-12-17 10:53:44.211 +08:00
+Version:   1.7.5041.1065
+Runtime:   .NET 10.0.15-waylithclr.dev
+Process:   pid 12188
+Command:   F:\SteamLibrary\steamapps\common\RimWorld\RimWorld.dll -quicktest -savedatafolder=F:\RimMods\smoke_save
+
+2026-12-17 10:53:46.839  INFO [Verse] Command line arguments: -quicktest -savedatafolder=F:\RimMods\smoke_save
+2026-12-17 10:53:46.845  INFO [Verse] RimWorld 1.7.5041 rev1065
+2026-12-17 10:53:51.955  INFO [Verse] Harmony Mod v3.0.5.0; Harmony library v3.0.0.0-rc.11
+...
+2026-12-17 10:53:56.956  INFO [Verse] [AutoTranslationCore] Dynamic UI interceptor activated! Background cache system starting...
+    at AutoTranslator_Core.UIInterceptor..cctor() [0x2F1]
+    at System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(QCallTypeHandle type) [0x0]
+    ...
+    at Verse.StaticConstructorOnStartupUtility.CallAll() [0x1F]
+    at Verse.PlayDataLoader+<>c.<DoPlayLoad>b__4_4() [0xA]
+...
+2026-12-17 10:54:06.193  INFO [Verse] [AutoTranslationCore] PlayDataLoader.Loaded fallback detected; queuing startup memory drop.
+    at AutoTranslator_Core.AutoTranslator_StartupHook.PollForLoadedPlayData() [0x2F]
+    at AutoTranslator_Core.AutoTranslator_PumpBehaviour.Update() [0x2A]
+...
+2026-12-17 10:54:06.198  INFO [Verse] [AutoTranslationCore] Keyed memory prewarm: Injected 3 Keyed & 0 Defs without restart. Cleared 0 Keyed & 0 Defs. Package=<full>
+    at AutoTranslator_Core.AutoTranslatorScanner.FinishMemoryDropApply(MemoryDropApplyState state, Boolean success) [0x1E7]
+    at AutoTranslator_Core.AutoTranslatorScanner.ContinueMemoryDropApply() [0x4E]
+...
+
+--- end excerpt ---
+
+What this proves: the net10.0 RCLE build was loaded by the real RimWorld 1.7 Waylith runtime with Harmony 3.0.5,
+its static constructor (Harmony patches + background workers) ran, the startup pump behaviour ran on the
+Waylith frame loop, and the legacy Keyed memory injection path succeeded.
+
+What it does NOT prove (not claimed): opening the RCLE settings tab, running a scan against a real API,
+writing the generated !Translation_AI_Pack language files and loading them in-game, or runtime UI replacement.
+See docs/TEST_REPORT.md sections 5 and 6.

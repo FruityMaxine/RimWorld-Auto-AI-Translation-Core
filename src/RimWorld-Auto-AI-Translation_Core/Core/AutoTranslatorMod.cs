@@ -1,4 +1,4 @@
-﻿
+
 
 
 using HarmonyLib;
@@ -555,7 +555,9 @@ namespace AutoTranslator_Core
                     new TabRecord("ATC_Tab_Main".Translate(), () => AutoTranslatorSettings.ActiveTab = 0, AutoTranslatorSettings.ActiveTab == 0),
                     new TabRecord("ATC_Tab_Editor".Translate(), () => AutoTranslatorSettings.ActiveTab = 1, AutoTranslatorSettings.ActiveTab == 1),
                     new TabRecord("ATC_Tab_Cloud".Translate(), () => AutoTranslatorSettings.ActiveTab = 2, AutoTranslatorSettings.ActiveTab == 2),
-                    new TabRecord("ATC_Tab_Settings".Translate(), () => AutoTranslatorSettings.ActiveTab = 3, AutoTranslatorSettings.ActiveTab == 3)
+                    new TabRecord("ATC_Tab_Settings".Translate(), () => AutoTranslatorSettings.ActiveTab = 3, AutoTranslatorSettings.ActiveTab == 3),
+                    // RCLE (added 2026-12-17): Mod Context / Glossary / Batch / Modpack panels.
+                    new TabRecord("RCLE", () => AutoTranslatorSettings.ActiveTab = 4, AutoTranslatorSettings.ActiveTab == 4)
                 };
                 Rect tabRect = new Rect(inRect.x, inRect.y + 25f, inRect.width, 30f);
                 TabDrawer.DrawTabs(tabRect, tabs);
@@ -603,6 +605,11 @@ namespace AutoTranslator_Core
                     else if (AutoTranslatorSettings.ActiveTab == 3)
                     {
                         DrawConfigTab(l, viewRect);
+                    }
+                    else if (AutoTranslatorSettings.ActiveTab == 4)
+                    {
+                        // RCLE (added 2026-12-17): context-aware localization engine panels.
+                        RcleTab.Draw(l);
                     }
                     AutoTranslatorSettings.lastSettingsViewHeight = l.CurHeight + 50f;
                 }

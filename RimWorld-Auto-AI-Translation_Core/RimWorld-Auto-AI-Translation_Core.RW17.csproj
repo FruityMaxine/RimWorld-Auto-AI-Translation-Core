@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    RCLE (RimWorld Context-aware AI Localization Engine) - RimWorld 1.7 build target.
+
+    RimWorld 1.7 ("Waylith" runtime) runs on .NET 10 and ships its assemblies flat in the
+    game root instead of the Unity Mono "RimWorldWin64_Data/Managed" folder used by 1.5/1.6.
+    This project keeps the shared source tree (..\src\...) and only changes the target
+    framework and reference paths. The legacy 1.5/1.6 projects remain untouched.
+
+    Override paths for a non-default install:
+      dotnet build ... -p:RimWorld17Dir="D:\Games\RimWorld" -pHarmony17Dir="...\1.7\Assemblies"
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>RimWorld_Auto_AI_Translation_Core</RootNamespace>
+    <AssemblyName>RimWorld_Auto_AI_Translation_Core</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CS0618;CS0612;CS0168;CS0219;CS0414;CS0649;CS0162;CS0169;CS1998;CS4014</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <OutputPath>bin\Debug-RW17\</OutputPath>
+    <Optimize>false</Optimize>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <OutputPath>bin\Release-RW17\</OutputPath>
+    <Optimize>true</Optimize>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RimWorld17Dir Condition="'$(RimWorld17Dir)' == ''">F:\SteamLibrary\steamapps\common\RimWorld</RimWorld17Dir>
+    <Harmony17Dir Condition="'$(Harmony17Dir)' == ''">F:\SteamLibrary\steamapps\workshop\content\294100\2009463077\1.7\Assemblies</Harmony17Dir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\RimWorld-Auto-AI-Translation_Core\**\*.cs" Exclude="..\src\RimWorld-Auto-AI-Translation_Core\bin\**;..\src\RimWorld-Auto-AI-Translation_Core\obj\**">
+      <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(RimWorld17Dir)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RimWorld">
+      <HintPath>$(RimWorld17Dir)\RimWorld.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityStubs">
+      <HintPath>$(RimWorld17Dir)\UnityStubs.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Waylith">
+      <HintPath>$(RimWorld17Dir)\Waylith.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Waylith.UnityCompat">
+      <HintPath>$(RimWorld17Dir)\Waylith.UnityCompat.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(Harmony17Dir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+</Project>

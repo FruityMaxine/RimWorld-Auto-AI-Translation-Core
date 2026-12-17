@@ -148,6 +148,29 @@ namespace AutoTranslator_Core
 
                         if (fullDictToSave.Count > 0)
                         {
+                            // RCLE (added 2026-12-17): mirror human edits into RCLE's memory as manual
+                            // records so future structured runs never overwrite them. Best effort only;
+                            // the legacy save path below is unchanged.
+                            try
+                            {
+                                var modifiedForRcle = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                                foreach (WorkbenchSaveItemSnapshot it in category.Items)
+                                {
+                                    if (it != null && it.IsModified && !string.IsNullOrWhiteSpace(it.Key)
+                                        && ShouldSaveWorkbenchSnapshotItem(it)
+                                        && fullDictToSave.ContainsKey(it.Key))
+                                    {
+                                        modifiedForRcle[it.Key] = fullDictToSave[it.Key];
+                                    }
+                                }
+                                if (modifiedForRcle.Count > 0)
+                                {
+                                    AutoTranslator_Core.Rcle.Integration.RcleWorkbenchBridge.RecordManualEdits(
+                                        snapshot.PackageId, snapshot.TargetLangFolder, category.Category, modifiedForRcle, targetFile);
+                                }
+                            }
+                            catch { }
+
                             AutoTranslatorScanner.SaveXml(targetFile, fullDictToSave);
                             AutoTranslatorScanner.SaveProvenanceForFile(
                                 Path.Combine(snapshot.PackPath, "Languages", snapshot.TargetLangFolder),

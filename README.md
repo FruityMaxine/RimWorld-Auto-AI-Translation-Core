@@ -1,3 +1,40 @@
+# RCLE — RimWorld Context-aware AI Localization Engine
+
+> 在 [as5611198/RimWorld-Auto-AI-Translation-Core](https://github.com/as5611198/RimWorld-Auto-AI-Translation-Core)（GPL-3.0）之上新增的上下文感知本地化引擎，目标游戏版本 **RimWorld 1.7**，首要目标语言 **简体中文**。
+> Fork：`https://github.com/FruityMaxine/RimWorld-Auto-AI-Translation-Core`，开发分支 `rcle/dev`（不改上游、不向原作者仓库提交）。
+>
+> 先理解，再翻译：每个 Mod 独立 `ModProfile` → 独立多义术语库（Append-only `Glossary_vN.json`）→ 每批请求携带 Profile、术语表版本、批次与 XML 上下文 → 按 ID 回传并严格校验保护标记 → 生成标准 RimWorld 语言文件 → 运行时 UI 文本带来源上下文补位。
+
+## RCLE 文档导航
+
+| 文档 | 内容 |
+|---|---|
+| [P0 源码审计报告](docs/P0_SOURCE_AUDIT.md) | 原项目已有能力/缺陷证据（file:line）、1.7 真实运行底座、许可证核查、构建实测 |
+| [文件级开发计划](docs/RCLE_DEVELOPMENT_PLAN.md) | P0–P6 文件职责、验收映射 |
+| [API 协议](docs/API_PROTOCOL.md) | `rcle.batch.v1` 请求/响应 schema、校验、重试、供应商、安全 |
+| [使用指南](docs/USER_GUIDE.md) | 安装、设置、RCLE 四个面板、术语/人工校对、运行时拦截、FAQ |
+| [安装与打包](docs/INSTALL_AND_PACKAGING.md) | 1.7 构建命令、目录结构、发布 zip、验证清单 |
+| [数据迁移与备份](docs/DATA_MIGRATION_AND_BACKUP.md) | RCLE 数据布局、旧包导入保护、备份/恢复/崩溃恢复 |
+| [测试报告](docs/TEST_REPORT.md) | 真实运行结果、性能数据、实机验证记录、未覆盖项 |
+| [许可证说明](docs/LICENSE_NOTES.md) | GPL-3.0-only 修改标注、第三方依赖、参考项目许可核查 |
+| [CHANGELOG](CHANGELOG.md) | 4.9.1-rcle 全部新增/变更 |
+
+### 1.7 快速构建（PowerShell）
+
+```powershell
+.\scripts\build-rw17.ps1       # 需要 .NET 10 SDK；默认 RimWorld 路径 F:\SteamLibrary\steamapps\common\RimWorld
+.\scripts\package-rw17.ps1 -SkipBuild
+.\scripts\run-tests.ps1
+```
+
+安装：把 `rimworld-mods/AI_TranslationCore` 复制到 `<RimWorld>/Mods/`，启用 Harmony + 本 Mod；详见 [使用指南](docs/USER_GUIDE.md)。
+
+> RCLE 核心位于 `src/RimWorld-Auto-AI-Translation_Core/RCLE/`（纯 C#，可单元测试），集成位于 `RCLE/Integration/` 与 `UI/RCLE/`；`tests/RCLE.Tests` 为 xUnit 测试。旧 1.5/1.6 工程与旧 DLL 保留不动；RCLE 结构化管线只在 1.7 构建中启用（可在 RCLE 页关闭以回退旧管线；DeepL 与未注册语言自动走旧管线）。
+
+---
+
+# 原始项目说明（保留，V4.4 Auto Translation Core）
+
 全自動補位翻譯 V4.4 (Auto Translation Core)
 受夠了下載漢化包後，卻發現新道具有一半還是英文嗎？
 受夠了每次模組更新，都要苦苦等待漢化作者發布補丁嗎？

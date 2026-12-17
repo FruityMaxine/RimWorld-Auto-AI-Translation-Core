@@ -492,16 +492,22 @@ namespace AutoTranslator_Core
 
                     try
                     {
-                        List<string> result = await AutoTranslatorAPI.TranslateBatchAsync(
-                            new List<string> { sourceText },
-                            suppressFinalParseError: true);
-                        if (result != null && result.Count == 1)
+                        // RCLE (added 2026-12-17): first try the mod's context-aware structured request.
+                        // If it is disabled/unavailable, the original legacy request remains the fallback.
+                        translated = await AutoTranslator_Core.Rcle.Integration.RcleWorkbenchBridge.TryTranslateSingleAsync(_editingMod, sourceText);
+                        if (string.IsNullOrWhiteSpace(translated))
                         {
-                            translated = (result[0] ?? "").Trim();
-                        }
-                        else
-                        {
-                            error = "empty result";
+                            List<string> result = await AutoTranslatorAPI.TranslateBatchAsync(
+                                new List<string> { sourceText },
+                                suppressFinalParseError: true);
+                            if (result != null && result.Count == 1)
+                            {
+                                translated = (result[0] ?? "").Trim();
+                            }
+                            else
+                            {
+                                error = "empty result";
+                            }
                         }
                     }
                     catch (Exception ex)
