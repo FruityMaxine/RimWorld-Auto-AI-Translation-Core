@@ -30,7 +30,7 @@
 2. 将 [`rimworld-mods/AI_TranslationCore`](rimworld-mods/AI_TranslationCore) 复制到 `<RimWorld>/Mods/`，或解压[发布 zip](dist/RCLE-AI_TranslationCore-4.9.1-rw17.zip) 到 `Mods/`。
 3. 在 Mod 设置中确认目标语言（**默认简体中文**，首次启动不会再被英文游戏界面自动改掉）、填写 API 配置。
 4. 打开设置页 **RCLE** 分页确认「启用 RCLE 上下文感知翻译管线」，在主页面开始扫描 / 翻译。
-5. 启用生成的 `!Translation_AI_Pack`（建议排在 Mod 列表末尾）。
+5. 启用生成的 `!Translation_AI_Pack`：放在**原始内容 Mod 之后、人工 / 社区汉化补丁 Mod 之前**（见 [加载顺序](docs/USER_GUIDE.md#加载顺序重要)）。
 
 说明：
 

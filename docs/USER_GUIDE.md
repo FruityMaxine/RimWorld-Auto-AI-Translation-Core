@@ -8,7 +8,24 @@
 4. 选项 → 模组设置 → 本 Mod → 旧设置页：确认目标语言（**默认简体中文**，可手动改），填 API Key，拉取并选择模型（支持 DeepSeek）。
 5. 在 **RCLE** 分页确认「启用 RCLE 上下文感知翻译管线」；可选 Modpack 名称、Steam 简介读取、上下文窗口 / 输出覆盖。
 6. 回到主页面，点击翻译单个 / 多个 / 全部 Mod。
-7. 首次运行后，在 Mod 列表启用生成的 `!Translation_AI_Pack`（建议放末尾）。
+7. 首次运行后，在 Mod 列表启用生成的 `!Translation_AI_Pack`：放在原始内容 Mod 之后、人工 / 社区汉化补丁 Mod 之前（见下方「加载顺序」）。
+
+### 加载顺序（重要）
+
+RimWorld 对 Keyed / DefInjected **后加载的条目覆盖先加载的条目**（Mod 列表越靠下越晚加载）。推荐：
+
+```text
+官方本体 / DLC
+→ 原始内容 Mod
+→ !Translation_AI_Pack（列表中显示为 RCLE AI Translation Pack）
+→ 人工汉化 / 社区汉化补丁 Mod
+```
+
+- AI 包在原始 Mod 后：原始 Mod 没有中文的 key，由 AI 中文覆盖原文。
+- 人工 / 社区汉化补丁在 AI 包后：它们提供的 key 覆盖 AI；没有提供的 key 再使用 AI 译文。
+- 原始 Mod 自带的中文 key 在 RCLE 扫描时已跳过，AI 包不写这些 key。
+- AI 包没有自动 `loadAfter`；用 1.7 Mod 列表搜索 `AITranslation.Pack` / `RCLE AI Translation Pack` 后手动摆放。用 RimSort / RimPy 等排序器时也要固定这一顺序。
+- 游戏内刚完成的热注入先按 AI 包内容更新内存；**最终加载顺序以重启游戏后的 Mod 顺序为准**。
 
 > RCLE 仅在 1.7 构建启用。1.5/1.6 继续使用旧包内 DLL 与旧管线；关闭 RCLE 开关可回退旧管线。
 
