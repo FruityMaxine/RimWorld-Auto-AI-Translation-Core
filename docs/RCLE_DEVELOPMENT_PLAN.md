@@ -39,7 +39,7 @@ scripts/            build-rw17 / package-rw17 / run-tests
 | P3 API | 完成 | Protocol 3 文件 + 传输层；严格 ID / 标记校验；DeepSeek JSON Output + 非思考；100 左右协议 / 传输测试 |
 | P4 整合 | 完成 | Orchestrator / ModpackRunner；Exporter；Runtime 服务；扫描 / UI / 工作台接入；RCLE 面板 |
 | P5 持久化 | 完成 | WAL + snapshot + 备份 / 恢复 / compact；旧包只读导入保护；增量复用；工作台人工锁 |
-| P6 测试发布 | 完成 | 392 测试；100/500/1500 Mod 基准；真实 DeepSeek 测试；1.7 实机加载与真实翻译；社区汉化补丁复用实机；zip 安装包 |
+| P6 测试发布 | 完成 | 393 测试；100/500/1500 Mod 基准；真实 DeepSeek 测试；1.7 实机加载与真实翻译；社区汉化补丁复用实机；zip 安装包 |
 
 ## 关键设计
 

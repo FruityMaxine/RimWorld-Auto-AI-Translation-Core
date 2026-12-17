@@ -13,9 +13,9 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 
 | 项 | 结果 |
 |---|---|
-| 用例 | **392** |
-| 通过 / 失败 / 跳过 | **392 / 0 / 0** |
-| 总时间 | **34.37 秒**（含性能测试） |
+| 用例 | **393** |
+| 通过 / 失败 / 跳过 | **393 / 0 / 0** |
+| 总时间 | **约 41 秒**（含性能测试） |
 | TRX | `RCLE.Tests.trx`（计数与耗时取自该文件） |
 
 | 子系统 | 用例 | 重点 |
@@ -39,6 +39,15 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 - **多义词**：`Stack` 三义、`Order` 四义；`Court` / `Charge` / `Lord` / `Faith` / `Power` / `Core` 各多义并存；同 sense 冲突不覆盖。
 - **失败**：坏译文（缺 `{0}`）主批 2 条中 1 条接受、1 条进入 `_r1` 单条重试；仍失败 → 记 `bracketTokenMissing`，不落库；再次运行仅重发失败条目。
 - **结构 / 安全**：Keyed + DefInjected 标准路径；`{0}` / `[PAWN_nameDef]` / `<color>` 保护；原 Mod 文件清单与 mtime 不变；覆盖前备份；坏旧文件 fail-closed；WAL 半行崩溃恢复；compact / restore 往返。
+
+## Defs 过滤修复（基于实机数据的回归）
+
+实机 486 Mod 运行中发现 Defs 过度提取：`qualityGenerator`、`thingDefs`、`styleTags`、`showBaseGraphic` 等技术字段被送 AI，写入 DefInjected。已取消该轮，修复如下：
+
+- `DefXmlContextExtractor.IsAllowedDefTextField`：显示类 token（label / description / text / message / tooltip / string / letter / ...）直接接受；技术类 token（qualityGenerator / thingDefs / styleTags / height / depth / capacities / groups / context / sustainLoop / stackBehaviour / altitudeLayer / ...）直接跳过；布尔值、`*Key`、`customResourceString` 跳过；未知自定义字段只在值含空白（短语 / 句子）时接受。
+- 用上一轮实机 `RCLE\mods\*\units.json` 的 **9,236 个单元**做静态回归：8,936 个 Defs 中排除 **5,796** 个（64.9%），保留 **3,140** 个；300 个 Keyed 不变；总计保留 **3,440** 个（37.2%）。
+- 典型排除字段：`styleTags`(644)、`thingDefs`(642)、`depth`(408)、`capacities`(389)、`height`(244)、`styleGender`(175)、`groups`(163)、`qualityGenerator`(158)、`thingSetMakerTagsToAllow`(116)、`context`(104)、`sustainLoop`(90)、`stackBehaviour`(86)、`altitudeLayer`(81) 等。
+- 新增 `ExtractFile_TechnicalDefFields_AreExcluded_DisplayFieldsStay`；**393 / 393** 通过；修复后尚未重跑实机全流程，上一轮已取消的产物需清理后重跑。
 
 ## 性能（最终一次 TRX 输出）
 
@@ -97,13 +106,14 @@ dotnet test tests\RCLE.Tests\RCLE.Tests.csproj -c Release
 | `RCLE.Core` net48 + C# 7.3 临时工程 | 0 error |
 | .NET 10 程序集加载 | 626 类型；14 个关键类型 OK；`RcleFeature.GetTargetSpec / GetDataRoot` 可调用 |
 | 安装包 | `1.7/Assemblies` 含 DLL + Newtonsoft 13.0.4 + LICENSE；`LoadFolders` v1.7；About 1.7 / Harmony 依赖 |
-| 最终 DLL | `1,035,264` 字节；SHA-256 `FC072F7A0658A8A595F65F7CF10A17C6A2686BBE73F8BFB9BB376AFB401E4696` |
-| 最终 zip | `RCLE-AI_TranslationCore-4.9.1-rw17.zip`（`4,037,903` 字节）；SHA-256 `12DD470DCE3C55C4662DD24E6E9B28BE72AD0C4DC752BAD84B1C3D9C98BA7310` |
+| 最终 DLL | `1,039,360` 字节；SHA-256 `FA84AC790539FE58859817F5BDBD692986B4342C9CDD2DE79CB4B281820C84EE` |
+| 最终 zip | `RCLE-AI_TranslationCore-4.9.1-rw17.zip`（`4,038,924` 字节）；SHA-256 `6F9019DCC418F83478B17EEFAB9AA199AF57351F71AC31EC09E1EF8328083235` |
 
 ## 未验证 / 限制
 
 - 未通过游戏内 UI 点击 RCLE 面板；CUA 获取游戏窗口的审批请求超时（`APP_ACCESS_TIMED_OUT`）。真实翻译由自动更新路径触发（同样的 RCLE 管线与配置，但未验证设置页渲染与按钮）。
-- 本轮新增：Mod 多选窗口的「选择未翻译」按钮（后台状态检测、移除「一键乱选」）与默认简体中文设置。1.7 编译 0 error、3 个语言 XML 解析通过；**尚未在游戏窗口中实际点击该按钮或新档验证默认语言**；392 项自动化测试不覆盖 IMGUI 窗口。
+- 本轮新增：Mod 多选窗口的「选择未翻译」按钮（后台状态检测、移除「一键乱选」）与默认简体中文设置。1.7 编译 0 error、3 个语言 XML 解析通过；**尚未在游戏窗口中实际点击该按钮或新档验证默认语言**；393 项自动化测试不覆盖 IMGUI 窗口。
+- Defs 过滤修复已用上一轮实机数据做回归并新增测试，但**未重跑实机全流程**；已取消运行的 41 个 Mod 的产物（含技术字段）需要清理后重跑。
 - 未用真实 Key 测试 OpenAI / Gemini / DeepL；DeepSeek 已真实测试；其他供应商由假 handler 测试。
 - 未让游戏读取生成的 `!Translation_AI_Pack` 并渲染中文（已生成 XML、Validator 通过、内存注入日志成功；未截图验证）。
 - 未重建旧 1.5 / 1.6 工程；未对真实 2073 个 Mod 做全量扫描。

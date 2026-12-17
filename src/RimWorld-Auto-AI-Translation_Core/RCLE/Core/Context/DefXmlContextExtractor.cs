@@ -66,8 +66,41 @@ namespace Rcle.Core.Context
             "layerOffset", "angle", "scale", "drawSize", "offset", "offsets",
             "li_ref", "parent", "parentName", "abstract", "inherit",
             "compClass", "thingClass", "race", "category", "categories",
-            "tradeTags", "weaponTags", "apparelTags", "tags",
+            "tradeTags", "weaponTags", "apparelTags", "tags", "debugLabel", "devLabel",
+            "customResourceString",
             "linkFlags", "renderNodeTagDef", "tagDef"
+        };
+
+        // Real-mod guard (2026-12-17): Defs are full of logic / enum / def-reference / render
+        // values. Translating those gives nonsense DefInjected entries and can break gameplay
+        // (e.g. qualityGenerator, thingDefs, styleTags, showBaseGraphic...). A field is accepted
+        // when its name contains a display token; unknown custom fields are only accepted when
+        // their value contains whitespace (a phrase / sentence, not an identifier or enum).
+        private static readonly HashSet<string> DisplayFieldTokens = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "label", "labels", "description", "descriptions", "desc", "descs",
+            "text", "texts", "message", "messages", "title", "titles", "subtitle", "subtitles",
+            "tooltip", "tooltips", "summary", "summaries", "string", "strings",
+            "letter", "letters", "gerund", "gerunds", "hint", "hints", "help", "prompt", "prompts",
+            "reason", "reasons", "warning", "warnings", "caption", "captions",
+            "header", "headers", "footer", "footers", "note", "notes", "notice", "notices",
+            "feedback", "report", "quote", "quotes", "dialogue", "dialogues", "flavor", "lore"
+        };
+
+        private static readonly HashSet<string> TechnicalFieldTokens = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "tag", "tags", "gender", "genders", "style", "styles", "def", "defs",
+            "graphic", "graphics", "render", "renders", "layer", "layers",
+            "height", "heights", "depth", "depths", "group", "groups", "capacity", "capacities",
+            "filter", "filters", "generator", "generators", "quality", "qualities",
+            "behaviour", "behaviours", "behavior", "behaviors", "loop", "loops",
+            "ticker", "tickers", "altitude", "context", "contexts", "sustain", "sustains",
+            "offset", "offsets", "scale", "scales", "size", "sizes", "angle", "angles",
+            "rotation", "rotations", "pivot", "pivots", "texture", "textures", "shader", "shaders",
+            "sound", "sounds", "color", "colors", "colour", "colours", "effecter", "effecters",
+            "fleck", "flecks", "animation", "animations", "path", "paths", "class", "classes",
+            "worker", "workers", "type", "types", "mode", "modes", "category", "categories",
+            "flag", "flags", "stack", "stacks", "scenario", "scenarios", "manhunter", "spawn", "spawns"
         };
 
         // 原项目 IsProtectedDefPath 的路径保护（不参与翻译的内部表现/图形数据）。
@@ -206,6 +239,7 @@ namespace Rcle.Core.Context
             if (lower.EndsWith("path", StringComparison.Ordinal)) return true;
             if (lower.EndsWith("texture", StringComparison.Ordinal) || lower.EndsWith("shader", StringComparison.Ordinal)) return true;
             if (lower.IndexOf("color", StringComparison.Ordinal) >= 0 || lower.IndexOf("colour", StringComparison.Ordinal) >= 0) return true;
+            if (lower.EndsWith("key", StringComparison.Ordinal) || lower.EndsWith("keys", StringComparison.Ordinal)) return true;
             return false;
         }
 
@@ -344,6 +378,7 @@ namespace Rcle.Core.Context
             if (!ArePathFieldsAllowed(path)) return;
             string field = LastNamedSegment(path);
             if (field.Length == 0) return;
+            if (!IsAllowedDefTextField(field, text)) return;
             if (!IsTranslatableText(text)) return;
 
             string occurrenceKey = info.DefName + "\u0001" + path;
@@ -389,6 +424,66 @@ namespace Rcle.Core.Context
             info.Candidates.Add(candidate);
             parsed.Candidates.Add(candidate);
             parsed.ContextFields[candidate] = contextOrdered;
+        }
+
+        /// <summary>
+        /// Decides whether a Defs leaf is display text rather than an enum / identifier / logic value.
+        /// Display-named fields (label / description / text / message / tooltip / ...) are always
+        /// eligible; technical-named fields are always skipped; other custom fields need a phrase
+        /// value (whitespace) so single-token identifiers and enum values are not sent to the AI.
+        /// </summary>
+        public static bool IsAllowedDefTextField(string fieldName, string text)
+        {
+            if (string.IsNullOrWhiteSpace(fieldName)) return false;
+            if (IsBlacklistedField(fieldName)) return false;
+            string trimmed = (text ?? "").Trim();
+            if (string.Equals(trimmed, "true", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(trimmed, "false", StringComparison.OrdinalIgnoreCase)) return false;
+            List<string> tokens = SplitFieldNameTokens(fieldName);
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (DisplayFieldTokens.Contains(tokens[i])) return true;
+            }
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (TechnicalFieldTokens.Contains(tokens[i])) return false;
+            }
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (char.IsWhiteSpace(text[i])) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Splits PascalCase / snake_case / kebab-case field names into lowercase tokens.</summary>
+        public static List<string> SplitFieldNameTokens(string fieldName)
+        {
+            var tokens = new List<string>();
+            if (string.IsNullOrEmpty(fieldName)) return tokens;
+            int start = 0;
+            for (int i = 0; i < fieldName.Length; i++)
+            {
+                char c = fieldName[i];
+                if (!char.IsLetterOrDigit(c))
+                {
+                    if (i > start) tokens.Add(fieldName.Substring(start, i - start));
+                    start = i + 1;
+                    continue;
+                }
+                if (i > start && char.IsUpper(c))
+                {
+                    char prev = fieldName[i - 1];
+                    bool nextIsLower = i + 1 < fieldName.Length && char.IsLower(fieldName[i + 1]);
+                    if (char.IsLower(prev) || char.IsDigit(prev) || (char.IsUpper(prev) && nextIsLower))
+                    {
+                        tokens.Add(fieldName.Substring(start, i - start));
+                        start = i;
+                    }
+                }
+            }
+            if (start < fieldName.Length) tokens.Add(fieldName.Substring(start));
+            return tokens;
         }
 
         /// <summary>收集同 def 的顶层简单纯文本字段（关键字段优先，其余按文档顺序）。</summary>

@@ -55,7 +55,7 @@ RimWorld 对 Keyed / DefInjected **后加载的条目覆盖先加载的条目**�
 1. 读取 About、PublishedFileId、README / CHANGELOG / 说明文档、依赖、LoadFolders、Defs、Languages、DLL 标识（只采标识，不读字符串当文本）。
 2. 可选：Steam 公开 `GetPublishedFileDetails`；失败 / 超时回退本地与缓存。
 3. 建立 / 更新 Profile（版本、证据、置信度、人工字段）。
-4. 扫描 Keyed 与 Defs 纯文本叶子；该 Mod 自带的目标语言（中文）Keyed / DefInjected 已有键跳过。
+4. 扫描 Keyed 与 Defs 的**显示类字段**（label / description / text / message / tooltip / inspectString 等）；技术字段（qualityGenerator、thingDefs、styleTags、showBaseGraphic 等）、布尔值与枚举 / 引用值跳过；该 Mod 自带的目标语言（中文）Keyed / DefInjected 已有键跳过。
 5. **社区汉化补丁复用**：激活的其他 Mod 若被原项目启发式识别为翻译补丁（名称 / 包名含「汉化」「翻译」「translation」「language」「中文」等），读取其目标语言 Keyed / DefInjected，按 key 复用；有效译文优先于 AI，缺 `{0}` 等无效译文跳过。识别范围见下文限制。
 6. 旧 `!Translation_AI_Pack` 该 Mod 译文只读导入为 `imported`（已有社区译文时保留社区；源文未变时不被 AI 覆盖）。
 7. 按模型窗口动态分批：同文件 → 同 Def → 相邻字段；label / description 尽量同批；单 Def 过大才拆。
@@ -108,7 +108,8 @@ RimWorld 对 Keyed / DefInjected **后加载的条目覆盖先加载的条目**�
 ## 边界
 
 - 1.7 为 RCLE 集成目标；旧 1.5 / 1.6 不重建。
-- **不会保证 100% 可显示字段**：静态扫描覆盖标准 Keyed / Defs 纯文本叶子；非标准语言目录、只有英文 DefInjected 而无 Defs 的文本、Defs 混合内容 / 属性、DLL 硬编码字符串、运行时动态拼接文本可能漏。旧 Harmony UI 拦截可补部分渲染文本，但默认关闭，且不是全覆盖。
+- **不会保证 100% 可显示字段**：静态扫描覆盖标准 Keyed 与 Defs 的显示类字段；未知自定义字段只有在值含空格时才当作文本；非标准语言目录、只有英文 DefInjected 而无 Defs 的文本、DLL 硬编码字符串、运行时动态拼接文本可能漏。旧 Harmony UI 拦截可补部分渲染文本，但默认关闭，且不是全覆盖。
+- Defs 防误译：优先保证不翻译技术字段；单 token 的未知字段（如 `properNoun`、`mixed.em`）不再提取，可能漏掉少数单字自定义显示字段。
 - 社区补丁识别基于旧名称 / 包名启发式，不是精确依赖解析；不命中关键词的汉化补丁可能不被复用。
 - 「选择未翻译」依据列表显示的 ModTranslationStatus：只要该 Mod 有目标语言文件 / 被识别为有社区汉化补丁，即显示「已翻译」并跳过，即使只覆盖了部分 key。按钮未经过游戏内真实点击验证（见测试报告）。
 - 来源识别基于已扫描单元的精确文本索引；歧义 / 未知使用中性上下文。

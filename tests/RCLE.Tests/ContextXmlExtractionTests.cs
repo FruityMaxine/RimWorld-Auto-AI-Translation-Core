@@ -76,12 +76,15 @@ namespace Rcle.Tests
 
                 List<DefTextCandidate> candidates = DefXmlContextExtractor.ExtractFile(path, "Defs/Things.xml");
 
-                // 11 个可翻译纯文本叶子：7 个顶层 + verbs 下 3 个 + mixed.em 1 个。
-                Assert.Equal(11, candidates.Count);
+                // 9 个可翻译纯文本叶子：label / description / descriptionShort / ruleString /
+                // CDATAField / commentField + verbs 下 3 个。
+                // properNoun（单 token 值 NeuralStack）与 mixed.em（单 token 值 world）属于未知字段的
+                // 单个标识符，按 2026-12-17 的 Defs 防误译规则不再提取；见下面单独的过滤用例。
+                Assert.Equal(9, candidates.Count);
                 string[] expectedPaths =
                 {
-                    "label", "description", "descriptionShort", "properNoun", "ruleString", "CDATAField", "commentField",
-                    "verbs.0.label", "verbs.0.description", "verbs.1.label", "mixed.em"
+                    "label", "description", "descriptionShort", "ruleString", "CDATAField", "commentField",
+                    "verbs.0.label", "verbs.0.description", "verbs.1.label"
                 };
                 Assert.Equal(expectedPaths.OrderBy(p => p, StringComparer.Ordinal).ToArray(),
                     candidates.Select(c => c.FieldPath).OrderBy(p => p, StringComparer.Ordinal).ToArray());
@@ -138,11 +141,11 @@ namespace Rcle.Tests
                 DefTextCandidate verbDescription = candidates.Single(c => c.FieldPath == "verbs.0.description");
                 Assert.Equal("Charges the stack.", verbDescription.Text);
 
-                // mixed content 不整体进入，只递归到纯文本叶子（mixed.em）；注释与 CDATA 不崩。
+                // mixed content 不整体进入；其 em 子叶是单个 token（"world"），不再作为未知字段候选；
+                // 注释与 CDATA 仍正常处理。
                 Assert.DoesNotContain(candidates, c => c.FieldPath == "mixed");
-                DefTextCandidate mixedLeaf = candidates.Single(c => c.FieldPath == "mixed.em");
-                Assert.Equal("em", mixedLeaf.Field);
-                Assert.Equal("world", mixedLeaf.Text);
+                Assert.DoesNotContain(candidates, c => c.FieldPath == "mixed.em");
+                Assert.DoesNotContain(candidates, c => c.FieldPath == "properNoun");
                 Assert.Equal("CDATA text here", candidates.Single(c => c.FieldPath == "CDATAField").Text);
                 Assert.Equal("Hello  world", candidates.Single(c => c.FieldPath == "commentField").Text);
                 Assert.Equal("r_neuralStack->[name1]", candidates.Single(c => c.FieldPath == "ruleString").Text);
@@ -164,6 +167,63 @@ namespace Rcle.Tests
                 Assert.DoesNotContain(candidates, c => c.Text == "Steel" || c.Text == "Some.Worker" || c.Text == "SomeWorker");
                 Assert.DoesNotContain(candidates, c => c.Text == "Medieval" || c.Text == "Neural" || c.Text == "internal_identifier");
                 Assert.DoesNotContain(candidates, c => c.Text == "50" || c.Text == "25" || c.Text == "100" || c.Text == "12345");
+            }
+        }
+
+        [Fact]
+        public void ExtractFile_TechnicalDefFields_AreExcluded_DisplayFieldsStay()
+        {
+            using (var ws = new TestWorkspace("ctx-xml-guard"))
+            {
+                const string xml =
+                    "<Defs>" +
+                    "<ThingDef><defName>RelicCrate</defName>" +
+                    "<label>Relic Crate</label>" +
+                    "<description>A sealed relic crate.</description>" +
+                    "<thingDefs><li>Skull</li><li>Heart</li></thingDefs>" +
+                    "<disallowedThingDefs><li>Silver</li></disallowedThingDefs>" +
+                    "<qualityGenerator>Excellent</qualityGenerator>" +
+                    "<styleTags><li>BeardPunk</li><li>Long beard</li></styleTags>" +
+                    "<styleGender>Male</styleGender>" +
+                    "<height>Middle</height><depth>Inside</depth>" +
+                    "<groups><li>Arms</li></groups><capacities><li>Blunt</li></capacities>" +
+                    "<stackBehaviour>Circle</stackBehaviour><altitudeLayer>Item</altitudeLayer>" +
+                    "<showBaseGraphic>true</showBaseGraphic>" +
+                    "<debugLabel>Debug</debugLabel><context>Map</context>" +
+                    "<itemGraphics><columns><c0><rows><r0><stackBehaviour>Circle</stackBehaviour></r0></rows></c0></columns></itemGraphics>" +
+                    "<verbs><li><label>Strike</label><description>Hit it.</description></li></verbs>" +
+                    "<flavorText>A custom phrase with spaces</flavorText>" +
+                    "<customOneWord>Relic</customOneWord>" +
+                    "</ThingDef>" +
+                    "<ThingSetMakerDef><defName>Loot</defName><thingDefs><li>Skull</li></thingDefs><qualityGenerator>Excellent</qualityGenerator></ThingSetMakerDef>" +
+                    "<AdaptiveStorage.GraphicsDef><defName>Graph</defName><graphics><graphicDatas><li><altitudeLayer>Item</altitudeLayer><stackBehaviour>Circle</stackBehaviour></li></graphicDatas></graphics></AdaptiveStorage.GraphicsDef>" +
+                    "</Defs>";
+                string path = ws.WriteModFile("test.xml", "Defs/Technical.xml", xml);
+
+                List<DefTextCandidate> candidates = DefXmlContextExtractor.ExtractFile(path, "Defs/Technical.xml");
+
+                Assert.Equal(new[]
+                {
+                    "description", "flavorText", "label", "verbs.0.description", "verbs.0.label"
+                }, candidates.Select(c => c.FieldPath).OrderBy(p => p, StringComparer.Ordinal).ToArray());
+
+                Assert.True(DefXmlContextExtractor.IsAllowedDefTextField("label", "Skull"));
+                Assert.True(DefXmlContextExtractor.IsAllowedDefTextField("inspectString", "x"));
+                Assert.True(DefXmlContextExtractor.IsAllowedDefTextField("altLabel", "Alternate"));
+                Assert.True(DefXmlContextExtractor.IsAllowedDefTextField("customText", "Any custom text"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("qualityGenerator", "Excellent"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("thingDefs", "Skull"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("styleTags", "BeardPunk"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("styleTags", "Long beard"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("height", "Middle"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("depth", "A long technical description without display meaning"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("showBaseGraphic", "true"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("debugLabel", "Debug"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("context", "Map"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("stackBehaviour", "Circle"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("label", "true")); // boolean literal guard
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("commandLabelKey", "SomeKey"));
+                Assert.False(DefXmlContextExtractor.IsAllowedDefTextField("customResourceString", "RawMushrooms"));
             }
         }
 
@@ -314,11 +374,11 @@ namespace Rcle.Tests
                     "<label>" + longLabel + "</label>" +
                     "<description>" + longDesc + "</description>" +
                     "<descriptionShort>" + new string('S', 400) + "</descriptionShort>" +
-                    "<extraOne>" + new string('E', 400) + "</extraOne>" +
-                    "<extraTwo>" + new string('F', 400) + "</extraTwo>" +
-                    "<extraThree>" + new string('G', 400) + "</extraThree>" +
-                    "<extraFour>" + new string('H', 400) + "</extraFour>" +
-                    "<extraFive>" + new string('I', 400) + "</extraFive>" +
+                    "<extraOne>" + new string('E', 400) + " extra one</extraOne>" +
+                    "<extraTwo>" + new string('F', 400) + " extra two</extraTwo>" +
+                    "<extraThree>" + new string('G', 400) + " extra three</extraThree>" +
+                    "<extraFour>" + new string('H', 400) + " extra four</extraFour>" +
+                    "<extraFive>" + new string('I', 400) + " extra five</extraFive>" +
                     "<verbs><li><label>Short Verb</label></li></verbs>" +
                     "</ThingDef></Defs>";
                 string path = ws.WriteModFile("test.xml", "Defs/Long.xml", xml);
