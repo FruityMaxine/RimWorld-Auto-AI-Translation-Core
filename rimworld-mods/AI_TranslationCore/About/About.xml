@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>AI 智能漢化網絡(AI Translation Network) — RCLE</name>
+  <name>AI 智能汉化网络（AI Translation Network）— RCLE</name>
   <author>anln9487; RCLE contributors</author>
   <packageId>Auto.AITranslation.Core</packageId>
   <modVersion>4.9.1-rcle</modVersion>
@@ -12,13 +12,9 @@
   <description>
 RCLE — RimWorld Context-aware AI Localization Engine（模组上下文感知 AI 本地化引擎）。
 
-先理解 Mod，再翻译 Mod：为每个 Mod 读取 About / README / Steam Workshop 简介与 Defs XML 上下文生成独立 ModProfile；
-维护每 Mod 专属、追加式、支持多义词的术语库；每次 API 请求携带 ModProfile、术语表版本与条目上下文；
-按 ID 对齐并严格校验保护标记后才写入标准 RimWorld 语言文件；人工修改与锁定拥有最高优先级。
+先理解 Mod，再翻译 Mod：为每个 Mod 读取 About / README / Steam Workshop 公开简介与 Defs XML 上下文，生成独立 ModProfile；维护每 Mod 专属、追加式、支持多义词的术语库；每次 API 请求携带 ModProfile、术语表版本与条目上下文；按 ID 对齐并严格校验保护标记后，写入标准 RimWorld 语言文件；人工修改与锁定拥有最高优先级。
 
-原 Auto Translation Core 的 Keyed / DefInjected / Defs 扫描、全局翻译池、AI 供应商、独立 !Translation_AI_Pack 输出、
-内存热加载、Harmony UI 文字拦截与后台翻译队列、翻译工作台、云端与导出功能全部保留。
-RimWorld 1.7 默认使用 RCLE 结构化上下文管线（可在设置页 RCLE 分页关闭以回退旧管线）。
+原 Auto Translation Core 的 Keyed / DefInjected / Defs 扫描、全局翻译池、多供应商、独立语言包、内存热加载、Harmony UI 拦截、翻译工作台、云端与导出全部保留。RimWorld 1.7 默认使用 RCLE 结构化上下文管线，可在设置页 RCLE 分页关闭以回退旧管线。
   </description>
   <modDependencies>
     <li>

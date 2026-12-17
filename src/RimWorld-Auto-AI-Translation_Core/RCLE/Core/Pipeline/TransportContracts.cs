@@ -7,9 +7,11 @@ namespace Rcle.Core.Pipeline
 {
     public enum RcleProviderKind
     {
-        /// <summary>OpenAI-style /chat/completions endpoint (DeepSeek, OpenAI, Grok, OpenRouter, GLM, Alibaba, custom, LM Studio...).</summary>
+        /// <summary>OpenAI-style /chat/completions endpoint (OpenAI, Grok, OpenRouter, GLM, Alibaba, custom, LM Studio...).</summary>
         OpenAiCompatible = 0,
-        GoogleGemini = 1
+        GoogleGemini = 1,
+        /// <summary>DeepSeek official API: OpenAI-compatible plus JSON mode and non-thinking translation mode.</summary>
+        DeepSeek = 2
     }
 
     public sealed class RcleTransportConfig

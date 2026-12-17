@@ -83,7 +83,20 @@ namespace Rcle.Core.AI
                 else
                 {
                     url = RcleHttpTransportHelpers.BuildOpenAiUrl(config.BaseUrl);
-                    bodyJson = RcleHttpTransportHelpers.BuildOpenAiBody(model, systemPrompt, userContent, config.MaxOutputTokens, config.RequestJsonObject).ToString(Formatting.None);
+                    JObject body = RcleHttpTransportHelpers.BuildOpenAiBody(model, systemPrompt, userContent, config.MaxOutputTokens, config.RequestJsonObject);
+                    if (kind == RcleProviderKind.DeepSeek)
+                    {
+                        // DeepSeek docs (2026-12): thinking is ON by default for deepseek-flash /
+                        // deepseek-v4-pro. Translation batches do not need a reasoning trace, so use
+                        // non-thinking mode. JSON Output ({type: json_object}) is also supported and
+                        // requires JSON instructions in the prompt (our system prompt includes them).
+                        body["thinking"] = new JObject { { "type", "disabled" } };
+                        if (body["response_format"] == null)
+                        {
+                            body["response_format"] = new JObject { { "type", "json_object" } };
+                        }
+                    }
+                    bodyJson = body.ToString(Formatting.None);
                 }
             }
             catch (Exception ex)

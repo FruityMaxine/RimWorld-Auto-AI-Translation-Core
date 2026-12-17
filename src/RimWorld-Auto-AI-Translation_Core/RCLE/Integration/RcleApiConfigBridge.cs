@@ -68,7 +68,10 @@ namespace AutoTranslator_Core.Rcle.Integration
                 error = "IncompleteApiConfig";
                 return false;
             }
-            RcleProviderKind kind = cfg.Provider == TranslatorProvider.Google ? RcleProviderKind.GoogleGemini : RcleProviderKind.OpenAiCompatible;
+            RcleProviderKind kind;
+            if (cfg.Provider == TranslatorProvider.Google) kind = RcleProviderKind.GoogleGemini;
+            else if (cfg.Provider == TranslatorProvider.DeepSeek) kind = RcleProviderKind.DeepSeek;
+            else kind = RcleProviderKind.OpenAiCompatible;
             var settings = AutoTranslatorMod.Settings;
             int timeout = settings != null && settings.TimeoutSeconds > 0 ? settings.TimeoutSeconds : 120;
             try
@@ -88,7 +91,9 @@ namespace AutoTranslator_Core.Rcle.Integration
                 Model = model,
                 MaxOutputTokens = ResolveMaxOutputTokens(cfg),
                 TimeoutSeconds = timeout,
-                RequestJsonObject = false
+                // Current DeepSeek models support JSON Output; the RCLE system prompt instructs JSON
+                // and includes the schema, as DeepSeek docs require for response_format json_object.
+                RequestJsonObject = cfg.Provider == TranslatorProvider.DeepSeek
             };
             return true;
         }
@@ -114,7 +119,9 @@ namespace AutoTranslator_Core.Rcle.Integration
             string model = cfg != null ? AutoTranslatorAPI.CleanInput(cfg.SelectedModel) : "";
             int context = 128000;
             if (ModelContains(model, "gemini")) context = 1000000;
-            else if (ModelContains(model, "deepseek")) context = 64000;
+            // DeepSeek API docs (2026-12): deepseek-flash (V4.1-Flash-1214) and deepseek-v4-pro
+            // both have a 1M-token context window; legacy names are mapped by DeepSeek.
+            else if (ModelContains(model, "deepseek")) context = 1000000;
             else if (ModelContains(model, "gpt-3.5")) context = 16384;
             else if (ModelContains(model, "gpt-4o") || ModelContains(model, "gpt-4.1") || ModelContains(model, "gpt-5") || ModelContains(model, "o1") || ModelContains(model, "o3") || ModelContains(model, "o4") || ModelContains(model, "grok")) context = 128000;
             else if (ModelContains(model, "claude")) context = 200000;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <AshenAbbey.description>一座破败的中世纪修道院，一队骑士在此守护着一座密封圣物匣。</AshenAbbey.description>
+  <AshenAbbey.label>灰烬修道院</AshenAbbey.label>
+  <KnightBanner.description>一面褪色的战旗，由一位向教团宣誓效忠的骑士携带。</KnightBanner.description>
+  <KnightBanner.label>骑士誓言战旗</KnightBanner.label>
+  <SealedReliquary.description>一座华丽的圣物匣，据说其中存有一位陨落圣人的骨灰。</SealedReliquary.description>
+  <SealedReliquary.label>密封圣物匣</SealedReliquary.label>
+</LanguageData>

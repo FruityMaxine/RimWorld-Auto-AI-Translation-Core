@@ -1,0 +1,423 @@
+{
+  "timestampUtc": "2026-12-17T03:04:20.061Z",
+  "model": "deepseek-flash",
+  "baseUrl": "https://api.deepseek.com",
+  "providerKind": "DeepSeek",
+  "requestJsonObject": true,
+  "maxOutputTokens": 4096,
+  "fixture": {
+    "packageId": "rcle.real.deepseek",
+    "units": 9,
+    "keyed": 3,
+    "defs": 6,
+    "profileGenre": [
+      "medieval",
+      "horror"
+    ],
+    "profileWorldSetting": "中世纪封建领地",
+    "profileConfidence": 0.65,
+    "sourceMetadata": [
+      "About.xml",
+      "README.md",
+      "Defs",
+      "rules.genre_lexicon",
+      "rules.technology_lexicon",
+      "rules.era_lexicon",
+      "rules.world_lexicon",
+      "rules.social_lexicon",
+      "rules.military_lexicon",
+      "rules.concept_lexicon"
+    ]
+  },
+  "run1": {
+    "status": "completed",
+    "error": "",
+    "itemsConsidered": 9,
+    "itemsTranslated": 9,
+    "itemsFailed": 0,
+    "itemsReused": 0,
+    "glossaryVersion": 2,
+    "conflictsCreated": 0,
+    "consistencyIssues": 0,
+    "elapsedMs": 6163,
+    "failures": []
+  },
+  "run2Incremental": {
+    "status": "completed",
+    "error": "",
+    "itemsTranslated": 0,
+    "itemsFailed": 0,
+    "itemsReused": 9,
+    "elapsedMs": 17
+  },
+  "batches": [
+    {
+      "BatchId": "batch_001",
+      "ModPackageId": "rcle.real.deepseek",
+      "TargetLanguage": "zh-CN",
+      "BatchIndex": 1,
+      "TotalBatchesAtPlanning": 3,
+      "Status": "completed",
+      "GlossaryVersionUsed": 0,
+      "GlossaryVersionAfter": 1,
+      "ItemCount": 3,
+      "AcceptedCount": 3,
+      "FailedCount": 0,
+      "RetriedItems": 0,
+      "AttemptCount": 1,
+      "EstimatedInputTokens": 4339,
+      "EstimatedOutputTokens": 160,
+      "Usage": {
+        "PromptTokens": 3512,
+        "CompletionTokens": 306,
+        "TotalTokens": 3818,
+        "Estimated": false
+      },
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Failures": [],
+      "StartedAtUtc": "2026-12-17T03:04:13.967Z",
+      "CompletedAtUtc": "2026-12-17T03:04:16.663Z",
+      "Error": null,
+      "EstimatedCostUsd": null,
+      "RetriedUnitIds": []
+    },
+    {
+      "BatchId": "batch_002",
+      "ModPackageId": "rcle.real.deepseek",
+      "TargetLanguage": "zh-CN",
+      "BatchIndex": 2,
+      "TotalBatchesAtPlanning": 4,
+      "Status": "completed",
+      "GlossaryVersionUsed": 1,
+      "GlossaryVersionAfter": 2,
+      "ItemCount": 2,
+      "AcceptedCount": 2,
+      "FailedCount": 0,
+      "RetriedItems": 0,
+      "AttemptCount": 1,
+      "EstimatedInputTokens": 4743,
+      "EstimatedOutputTokens": 103,
+      "Usage": {
+        "PromptTokens": 3647,
+        "CompletionTokens": 263,
+        "TotalTokens": 3910,
+        "Estimated": false
+      },
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Failures": [],
+      "StartedAtUtc": "2026-12-17T03:04:16.674Z",
+      "CompletedAtUtc": "2026-12-17T03:04:17.932Z",
+      "Error": null,
+      "EstimatedCostUsd": null,
+      "RetriedUnitIds": []
+    },
+    {
+      "BatchId": "batch_003",
+      "ModPackageId": "rcle.real.deepseek",
+      "TargetLanguage": "zh-CN",
+      "BatchIndex": 3,
+      "TotalBatchesAtPlanning": 4,
+      "Status": "completed",
+      "GlossaryVersionUsed": 2,
+      "GlossaryVersionAfter": 2,
+      "ItemCount": 2,
+      "AcceptedCount": 2,
+      "FailedCount": 0,
+      "RetriedItems": 0,
+      "AttemptCount": 1,
+      "EstimatedInputTokens": 4896,
+      "EstimatedOutputTokens": 97,
+      "Usage": {
+        "PromptTokens": 3607,
+        "CompletionTokens": 103,
+        "TotalTokens": 3710,
+        "Estimated": false
+      },
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Failures": [],
+      "StartedAtUtc": "2026-12-17T03:04:17.940Z",
+      "CompletedAtUtc": "2026-12-17T03:04:19.222Z",
+      "Error": null,
+      "EstimatedCostUsd": null,
+      "RetriedUnitIds": []
+    },
+    {
+      "BatchId": "batch_004",
+      "ModPackageId": "rcle.real.deepseek",
+      "TargetLanguage": "zh-CN",
+      "BatchIndex": 4,
+      "TotalBatchesAtPlanning": 4,
+      "Status": "completed",
+      "GlossaryVersionUsed": 2,
+      "GlossaryVersionAfter": 2,
+      "ItemCount": 2,
+      "AcceptedCount": 2,
+      "FailedCount": 0,
+      "RetriedItems": 0,
+      "AttemptCount": 1,
+      "EstimatedInputTokens": 4739,
+      "EstimatedOutputTokens": 101,
+      "Usage": {
+        "PromptTokens": 3652,
+        "CompletionTokens": 99,
+        "TotalTokens": 3751,
+        "Estimated": false
+      },
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Failures": [],
+      "StartedAtUtc": "2026-12-17T03:04:19.234Z",
+      "CompletedAtUtc": "2026-12-17T03:04:19.998Z",
+      "Error": null,
+      "EstimatedCostUsd": null,
+      "RetriedUnitIds": []
+    }
+  ],
+  "translations": [
+    {
+      "UnitId": "u_3fcfa5b3dab8fa580d1b",
+      "SourceText": "An ornate reliquary said to hold the ashes of a fallen saint.",
+      "Translation": "一只华丽的圣物匣，据说盛放着一位陨落圣人的骨灰。",
+      "State": "ai",
+      "Confidence": 0.92,
+      "BatchId": "batch_003",
+      "GlossaryVersion": 2,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    },
+    {
+      "UnitId": "u_80821ce8c487217ad352",
+      "SourceText": "Only a knight of the Order may enter the crypt.",
+      "Translation": "只有教团的骑士才能进入地窖。",
+      "State": "ai",
+      "Confidence": 0.9,
+      "BatchId": "batch_001",
+      "GlossaryVersion": 0,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    },
+    {
+      "UnitId": "u_86c551b55d1f69e486c7",
+      "SourceText": "A faded banner carried by a knight who swore an oath to the Order.",
+      "Translation": "一面褪色的旗帜，由向教团立誓的骑士所持。",
+      "State": "ai",
+      "Confidence": 0.9,
+      "BatchId": "batch_004",
+      "GlossaryVersion": 2,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    },
+    {
+      "UnitId": "u_a67f7f2706510c010512",
+      "SourceText": "A ruined medieval abbey where an order of knights guards a sealed reliquary.",
+      "Translation": "一座中世纪废墟修道院，教团的骑士们在此守护着一件封存的圣物匣。",
+      "State": "ai",
+      "Confidence": 0.92,
+      "BatchId": "batch_002",
+      "GlossaryVersion": 1,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    },
+    {
+      "UnitId": "u_b1d634f688576db67e20",
+      "SourceText": "Ashen Abbey",
+      "Translation": "灰烬修道院",
+      "State": "ai",
+      "Confidence": 0.95,
+      "BatchId": "batch_002",
+      "GlossaryVersion": 1,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    },
+    {
+      "UnitId": "u_b5474ea59b757e1aeddc",
+      "SourceText": "Sealed Reliquary",
+      "Translation": "封存的圣物匣",
+      "State": "ai",
+      "Confidence": 0.95,
+      "BatchId": "batch_003",
+      "GlossaryVersion": 2,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    },
+    {
+      "UnitId": "u_b8d19db5e918d746b257",
+      "SourceText": "Abbot {0} asks for your help. The Order will remember your service.",
+      "Translation": "院长 {0} 请求你的帮助。教团会记住你的效劳。",
+      "State": "ai",
+      "Confidence": 0.9,
+      "BatchId": "batch_001",
+      "GlossaryVersion": 0,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    },
+    {
+      "UnitId": "u_f248a47fca19da574dc9",
+      "SourceText": "Knight's Oath Banner",
+      "Translation": "骑士誓约旗帜",
+      "State": "ai",
+      "Confidence": 0.88,
+      "BatchId": "batch_004",
+      "GlossaryVersion": 2,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    },
+    {
+      "UnitId": "u_fa0b77cbdf102cc3ca14",
+      "SourceText": "The abbey bells ring as you approach.",
+      "Translation": "当你靠近时，修道院的钟声敲响了。",
+      "State": "ai",
+      "Confidence": 0.88,
+      "BatchId": "batch_001",
+      "GlossaryVersion": 0,
+      "Provider": "DeepSeek",
+      "Model": "deepseek-flash",
+      "Revision": 1
+    }
+  ],
+  "glossary": {
+    "version": 2,
+    "terms": [
+      {
+        "TermId": "t_f12acfcaaa9cf6ec9cae",
+        "ModPackageId": "rcle.real.deepseek",
+        "SourceTerm": "Order",
+        "TargetTerm": "教团",
+        "SenseId": "order_oathbound_knights",
+        "Definition": "A monastic order of oathbound knights that watches over the abbey in this mod.",
+        "Domain": "organization",
+        "UsageCondition": "Capitalized 'Order' referring to the mod's knightly order.",
+        "Examples": [
+          "The Order will remember your service."
+        ],
+        "SourceEvidence": [
+          "batch_001",
+          "batch_001:u_b8d19db5e918d746b257",
+          "batch_001:u_80821ce8c487217ad352"
+        ],
+        "Confidence": 0.85,
+        "Status": "Candidate",
+        "FirstSeenVersion": 1,
+        "LastConfirmedVersion": 1,
+        "CreatedBy": "ai",
+        "UpdatedAtUtc": "2026-12-17T03:04:16.646Z",
+        "HumanModified": false,
+        "UsageCount": 0
+      },
+      {
+        "TermId": "t_c9adf098db0566ae9ae6",
+        "ModPackageId": "rcle.real.deepseek",
+        "SourceTerm": "Abbot",
+        "TargetTerm": "院长",
+        "SenseId": "abbot_monastery_head",
+        "Definition": "The head of the abbey, who watches over it alongside the knights of the Order.",
+        "Domain": "religion",
+        "UsageCondition": "Refers to the abbot character or title in the abbey context.",
+        "Examples": [
+          "Abbot {0} asks for your help."
+        ],
+        "SourceEvidence": [
+          "batch_001",
+          "batch_001:u_b8d19db5e918d746b257"
+        ],
+        "Confidence": 0.85,
+        "Status": "Candidate",
+        "FirstSeenVersion": 1,
+        "LastConfirmedVersion": 1,
+        "CreatedBy": "ai",
+        "UpdatedAtUtc": "2026-12-17T03:04:16.646Z",
+        "HumanModified": false,
+        "UsageCount": 0
+      },
+      {
+        "TermId": "t_5c7b9e978ed0d9dd73f6",
+        "ModPackageId": "rcle.real.deepseek",
+        "SourceTerm": "Ashen Abbey",
+        "TargetTerm": "灰烬修道院",
+        "SenseId": "ashen_abbey_location",
+        "Definition": "本 Mod 中添加的废墟中世纪修道院建筑，由院长与教团的骑士们守护。",
+        "Domain": "location",
+        "UsageCondition": "指代本 Mod 中名为 Ashen Abbey 的建筑或地点。",
+        "Examples": [
+          "Ashen Abbey"
+        ],
+        "SourceEvidence": [
+          "batch_002",
+          "batch_002:u_b1d634f688576db67e20"
+        ],
+        "Confidence": 0.95,
+        "Status": "Candidate",
+        "FirstSeenVersion": 2,
+        "LastConfirmedVersion": 2,
+        "CreatedBy": "ai",
+        "UpdatedAtUtc": "2026-12-17T03:04:17.925Z",
+        "HumanModified": false,
+        "UsageCount": 0
+      },
+      {
+        "TermId": "t_8c13a8455f0958e9f650",
+        "ModPackageId": "rcle.real.deepseek",
+        "SourceTerm": "reliquary",
+        "TargetTerm": "圣物匣",
+        "SenseId": "reliquary_container",
+        "Definition": "盛放圣物的容器，在本 Mod 中被封存并由教团守护。",
+        "Domain": "religion",
+        "UsageCondition": "指本 Mod 中被封存的圣物容器。",
+        "Examples": [
+          "a sealed reliquary"
+        ],
+        "SourceEvidence": [
+          "batch_002",
+          "batch_002:u_a67f7f2706510c010512"
+        ],
+        "Confidence": 0.9,
+        "Status": "Candidate",
+        "FirstSeenVersion": 2,
+        "LastConfirmedVersion": 2,
+        "CreatedBy": "ai",
+        "UpdatedAtUtc": "2026-12-17T03:04:17.925Z",
+        "HumanModified": false,
+        "UsageCount": 0
+      }
+    ],
+    "conflicts": [],
+    "changeCount": 4
+  },
+  "consistency": {
+    "ModPackageId": "rcle.real.deepseek",
+    "TargetLanguageCode": "zh-CN",
+    "GlossaryVersion": 2,
+    "GeneratedAtUtc": "2026-12-17T03:04:20.052Z",
+    "CheckedUnits": 9,
+    "CheckedTerms": 4,
+    "Issues": [],
+    "IssueCount": 0
+  },
+  "export": {
+    "filesWritten": [
+      "F:\\RimMods\\test_results\\deepseek-real-1\\pack\\About\\About.xml",
+      "F:\\RimMods\\test_results\\deepseek-real-1\\pack\\LoadFolders.xml",
+      "F:\\RimMods\\test_results\\deepseek-real-1\\pack\\Languages\\ChineseSimplified\\DefInjected\\ThingDef\\rcle_real_deepseek_AutoTranslated.xml",
+      "F:\\RimMods\\test_results\\deepseek-real-1\\pack\\Languages\\ChineseSimplified\\Keyed\\rcle_real_deepseek_AshenAbbey.xml"
+    ],
+    "entriesWritten": 9,
+    "errors": [],
+    "backupDir": "",
+    "validationValid": true,
+    "validationErrors": [],
+    "validationWarnings": [],
+    "validationFileCount": 2,
+    "validationKeyCount": 9
+  }
+}

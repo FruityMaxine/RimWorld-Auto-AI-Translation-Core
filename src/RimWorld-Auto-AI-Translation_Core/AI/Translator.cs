@@ -36,7 +36,9 @@ namespace AutoTranslator_Core
         public static readonly Dictionary<TranslatorProvider, ProviderDef> ProviderRegistry = new Dictionary<TranslatorProvider, ProviderDef>
         {
             { TranslatorProvider.Google, new ProviderDef { BaseUrl = "https://generativelanguage.googleapis.com/v1beta", ListModelsUrl = "https://generativelanguage.googleapis.com/v1beta/models" } },
-            { TranslatorProvider.DeepSeek, new ProviderDef { BaseUrl = "https://api.deepseek.com/v1", ListModelsUrl = "https://api.deepseek.com/models" } },
+            // DeepSeek API docs (2026-12): OpenAI-format base URL is https://api.deepseek.com
+            // (models: deepseek-flash, deepseek-v4-pro; deepseek-chat/deepseek-reasoner are legacy aliases).
+            { TranslatorProvider.DeepSeek, new ProviderDef { BaseUrl = "https://api.deepseek.com", ListModelsUrl = "https://api.deepseek.com/models" } },
             { TranslatorProvider.Grok, new ProviderDef { BaseUrl = "https://api.x.ai/v1", ListModelsUrl = "https://api.x.ai/v1/models" } },
             { TranslatorProvider.OpenRouter, new ProviderDef { BaseUrl = "https://openrouter.ai/api/v1", ListModelsUrl = "https://openrouter.ai/api/v1/models" } },
             { TranslatorProvider.GLM, new ProviderDef { BaseUrl = "https://open.bigmodel.cn/api/paas/v4", ListModelsUrl = "https://open.bigmodel.cn/api/paas/v4/models" } },
@@ -206,6 +208,16 @@ namespace AutoTranslator_Core
                     else
                     {
                         payload = new { model = string.IsNullOrEmpty(model) ? "local-model" : model, messages = new[] { new { role = "system", content = prompt }, new { role = "user", content = inputJson } }, max_tokens = safeMaxTokens };
+                    }
+
+                    if (targetConfig.Provider == TranslatorProvider.DeepSeek)
+                    {
+                        // DeepSeek V4 default is thinking mode (slow, extra reasoning tokens, and the
+                        // legacy array fallback asks only for a JSON array). Translation does not
+                        // need a reasoning trace -> disable thinking for DeepSeek legacy requests too.
+                        var deepSeekPayload = JObject.FromObject(payload);
+                        deepSeekPayload["thinking"] = new JObject { { "type", "disabled" } };
+                        payload = deepSeekPayload;
                     }
                 }
                 string jsonPayload = JsonConvert.SerializeObject(payload);

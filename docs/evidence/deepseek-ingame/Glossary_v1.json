@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "modPackageId": "rcle.real.gamefixture",
+  "version": 1,
+  "createdAtUtc": "2026-12-17T03:07:21.773Z",
+  "updatedAtUtc": "2026-12-17T03:07:21.773Z",
+  "previousContentHash": "",
+  "contentHash": "c8c93f7b76f9403fb289a003b4558c6585966e18923025a6ef6ebc1019314570",
+  "terms": [
+    {
+      "termId": "t_f95527fa9e98092f6dd5",
+      "modPackageId": "rcle.real.gamefixture",
+      "sourceTerm": "Ashen Abbey",
+      "targetTerm": "灰烬修道院",
+      "senseId": "ashen_abbey_place",
+      "definition": "本 Mod 中的中世纪破败修道院，是骑士教团守护密封圣物匣的地点。",
+      "domain": "worldbuilding",
+      "usageCondition": "指本 Mod 的修道院建筑或其专名时使用。",
+      "examples": [
+        "Ashen Abbey"
+      ],
+      "sourceEvidence": [
+        "batch_001",
+        "batch_001:u_cfa72064ace6b6d8891c"
+      ],
+      "confidence": 0.9,
+      "status": "Candidate",
+      "firstSeenVersion": 1,
+      "lastConfirmedVersion": 1,
+      "createdBy": "ai",
+      "updatedAtUtc": "2026-12-17T03:07:21.773Z",
+      "humanModified": false,
+      "usageCount": 0
+    },
+    {
+      "termId": "t_e2642a17b10cc8c56b5a",
+      "modPackageId": "rcle.real.gamefixture",
+      "sourceTerm": "The Order",
+      "targetTerm": "教团",
+      "senseId": "oathbound_knight_order",
+      "definition": "本 Mod 中由宣誓效忠的骑士组成的教团，守护修道院与密封圣物匣。",
+      "domain": "organization",
+      "usageCondition": "指 Ashen Abbey 的骑士组织时使用，翻译为“教团”。",
+      "examples": [
+        "Only a knight of the Order may enter the crypt.",
+        "A faded banner carried by a knight who swore an oath to the Order."
+      ],
+      "sourceEvidence": [
+        "batch_001",
+        "batch_001:u_afb3d5dcd6848b02e392",
+        "batch_001:u_b098051c60b328b37dd8",
+        "batch_001:u_513b8c5f750fa79da5b4"
+      ],
+      "confidence": 0.9,
+      "status": "Candidate",
+      "firstSeenVersion": 1,
+      "lastConfirmedVersion": 1,
+      "createdBy": "ai",
+      "updatedAtUtc": "2026-12-17T03:07:21.773Z",
+      "humanModified": false,
+      "usageCount": 0
+    },
+    {
+      "termId": "t_1afd8d849393cba6bd5d",
+      "modPackageId": "rcle.real.gamefixture",
+      "sourceTerm": "Sealed Reliquary",
+      "targetTerm": "密封圣物匣",
+      "senseId": "sealed_reliquary_item",
+      "definition": "本 Mod 中的华丽圣物匣，据说存放一位陨落圣人的骨灰。",
+      "domain": "item",
+      "usageCondition": "作为物品名称使用时翻译为“密封圣物匣”。",
+      "examples": [
+        "Sealed Reliquary"
+      ],
+      "sourceEvidence": [
+        "batch_001",
+        "batch_001:u_d328f2a600073d9516a7",
+        "batch_001:u_6ea960e848b7f3a2a105"
+      ],
+      "confidence": 0.9,
+      "status": "Candidate",
+      "firstSeenVersion": 1,
+      "lastConfirmedVersion": 1,
+      "createdBy": "ai",
+      "updatedAtUtc": "2026-12-17T03:07:21.773Z",
+      "humanModified": false,
+      "usageCount": 0
+    }
+  ],
+  "conflicts": [],
+  "changeLog": [
+    {
+      "version": 1,
+      "atUtc": "2026-12-17T03:07:21.773Z",
+      "actor": "ai",
+      "operation": "ai.add",
+      "termId": "t_f95527fa9e98092f6dd5",
+      "batchId": "batch_001",
+      "sourceTerm": "Ashen Abbey",
+      "senseId": "ashen_abbey_place",
+      "newTarget": "灰烬修道院",
+      "newStatus": "Candidate",
+      "note": "added AI candidate; evidence=2"
+    },
+    {
+      "version": 1,
+      "atUtc": "2026-12-17T03:07:21.773Z",
+      "actor": "ai",
+      "operation": "ai.add",
+      "termId": "t_e2642a17b10cc8c56b5a",
+      "batchId": "batch_001",
+      "sourceTerm": "The Order",
+      "senseId": "oathbound_knight_order",
+      "newTarget": "教团",
+      "newStatus": "Candidate",
+      "note": "added AI candidate; evidence=4"
+    },
+    {
+      "version": 1,
+      "atUtc": "2026-12-17T03:07:21.773Z",
+      "actor": "ai",
+      "operation": "ai.add",
+      "termId": "t_1afd8d849393cba6bd5d",
+      "batchId": "batch_001",
+      "sourceTerm": "Sealed Reliquary",
+      "senseId": "sealed_reliquary_item",
+      "newTarget": "密封圣物匣",
+      "newStatus": "Candidate",
+      "note": "added AI candidate; evidence=3"
+    }
+  ]
+}

@@ -1,211 +1,66 @@
-# Auto Translation Core Design Notes
+# 设计说明
 
-This file records the design context behind the major systems in Auto Translation Core.
-It is written for future maintainers and AI coding agents that do not have the original
-discussion history.
+本文记录 Auto Translation Core 的主要设计取舍，以及 RCLE 新增系统的位置。修改消防系统前请先读本文件。
 
-## Product Goal
+## 产品目标
 
-The primary goal is not only to generate RimWorld language XML files. The real goal is:
+- 尽量不漏译：支持缺失或不规范的语言文件，包括硬编码 UI 文本。
+- 玩家可以在游戏内翻译、编辑、下载、删除、热重载。
+- 输出写入独立的 `!Translation_AI_Pack`，不修改创意工坊原始 Mod。
+- 复用已有译文（含 Mod 自带与外部补丁），减少 AI 调用。
 
-- avoid missing translations as much as possible;
-- support mods that ship incomplete or unusual localization data;
-- let players translate, edit, download, delete, and hot-reload translations in-game;
-- preserve a clean local translation pack without modifying original workshop mods;
-- reduce repeated AI calls by reusing existing translations, including bundled mod translations and external translation patch mods.
+## 保留的翻译管线
 
-Because of that goal, some systems look more complex than a normal XML generator. They
-exist to cover gaps in RimWorld's mod ecosystem and to make translations visible without
-requiring a restart.
+1. 解析目标语言与兼容语言文件夹。
+2. 扫描选中的 Mod 与本地语言包。
+3. 从已有语言文件建立全局翻译记忆池。
+4. 为每个目标 Mod 收集 Keyed / DefInjected / Defs 文本。
+5. 优先复用全局池，仅把缺失或无效条目送入 AI。
+6. 校验 AI 输出（占位符、语法 token、XML 安全、动态数值）。
+7. 写入 `!Translation_AI_Pack` 并刷新缓存 / 内存注入。
 
-## Translation Pipeline
+全局池是核心功能：它处理 Mod 自带翻译、社区汉化补丁、旧版本语言文件夹、繁简复用等场景。
 
-The intended high-level pipeline is:
+## 不可删除的核心系统
 
-1. Resolve the active target language folder and secondary compatible language folder.
-2. Scan active/selected mods and the local translation pack.
-3. Build the global translation memory pool from existing language files.
-4. For each target mod, collect Keyed and DefInjected sources.
-5. Prefer existing translations from the global pool before sending anything to AI.
-6. Send only missing or invalid entries to AI.
-7. Sanitize and validate AI output, preserving placeholders, grammar tokens, XML safety, and dynamic tokens.
-8. Save generated entries into `!Translation_AI_Pack`.
-9. Refresh status caches and, when needed, inject changed translations into RimWorld memory.
+- **XML / Def 扫描**：Keyed、DefInjected、Defs 深层扫描是确定性的主路径。
+- **全局翻译记忆**：减少重复调用；不要用“单 Mod 专属库”把它整体替换。
+- **本地语言包输出**：只写独立包，不改原始 Mod。
+- **内存注入 / 热重载**：`LanguageDatabase`、`DefInjectionPackage` 的注入、工作台即时保存与清理都依赖它。
+- **RCLE（1.7 新增）**：`RCLE/Core/` 为纯核心（Profile、Glossary、协议、管线、存储、导出、运行时服务）；
+  `RCLE/Integration/` 为薄集成层；`UI/RCLE/RcleTab.cs` 为设置页分页。RCLE 不替换旧全局池，
+  而是为默认启用的新管线提供按 Mod 隔离的上下文与可审计的翻译记忆。
 
-The global pool is a core feature. It handles cases where:
+## 需要谨慎的系统
 
-- a mod includes its own translation;
-- another workshop mod is a translation patch;
-- translations exist only in an older version folder such as `1.3` or `1.4`;
-- simplified/traditional Chinese can be reused across variants;
-- the same phrase appears across many mods.
+- **UI 拦截**：读取实际显示的 UI 文本；可能消耗额外额度或误译结构化内容。
+  新 AI 生成与缓存替换分开控制；默认 `EnableUIInterceptor=false`。文本安全过滤在
+  `UI/Interceptor.TextSafety.cs`。
+- **静态缓存翻译刷新**：只处理启动时缓存的静态字段，范围必须保守，不能扫描所有 DLL 字符串。
+- **包维护 / Detox**：旧清理流程不应在用户点“开始”时执行重活；RCLE 新管线不调用它们。
 
-## Core Systems That Should Not Be Removed
+## 性能规则
 
-### XML and Def Scanning
+- 缓存目录与 XML 指纹；仅失效变化路径。
+- 批量写内存，状态变化延迟合并。
+- 重型文件解析在后台线程，Unity / RimWorld 对象修改回主线程。
+- 翻译启动不被维护任务阻塞。
 
-Keyed and DefInjected scanning is the main source of truth. It should remain the safest
-and most deterministic path. The scanner should keep supporting both normal
-`Languages/<language>` folders and mod `Defs` files because many mods do not provide
-complete language files.
+## 兼容性
 
-### Global Translation Memory
+- 1.5 / 1.6：旧 Unity Mono / net48 工程保留（`*.csproj`、`*.RW15.csproj`）。
+- 1.7：Waylith `.NET 10` + `UnityStubs`；使用 `*.RW17.csproj` 与 `1.7/Assemblies`。
+- 源码使用 C# 7.3 兼容语法；`RCLE/Core` 不含 Verse / Unity / Harmony 引用，可独立测试。
 
-The global pool prevents repeated AI calls and lets existing human translations cover
-missing text in other mods. Removing it would increase cost and reintroduce missing
-translations for translation patch workflows.
+## 修改检查清单
 
-### Local Translation Pack Output
+1. 是否删除了正常 XML 无法覆盖的文本路径（硬编码 UI、Defs 等）？
+2. 是否破坏全局池、本地语言包或热重载？
+3. 功能是核心、需谨慎，还是实验性？
+4. 能否用缩小范围 / 增加开关 / 批处理替代删除？
+5. 是否保留 1.5/1.6 工程可编译的源码兼容性？
+6. 是否写入 `!Translation_AI_Pack` 且不改原 Mod？
+7. 是否避免对已有译文重复调用 AI？
 
-Generated files belong in the independent local pack, not in original workshop mods.
-This is important for Steam updates, user safety, and export/upload workflows.
-
-### Memory Injection / Hot Reload
-
-Writing to `LanguageDatabase` and `DefInjectionPackage` is intentionally supported.
-It is complex, but it enables:
-
-- seeing completed translations without restarting RimWorld;
-- applying global workbench edits immediately;
-- applying downloaded cloud translations immediately;
-- clearing deleted translations from memory;
-- testing manual XML edits through hot reload.
-
-This system should be optimized and batched, not removed. Heavy operations must be
-coalesced and delayed when immediate runtime refresh is unnecessary. For example,
-pre-translation cleanup should delete old files and invalidate caches, then let the
-final translation completion trigger the real memory refresh.
-
-## Risky Systems That Must Stay Conservative
-
-### UI Interception
-
-UI interception exists because many RimWorld mods draw settings labels, buttons,
-tooltips, and hardcoded UI text without language XML entries. Without UI interception,
-those strings can never be translated by normal XML generation.
-
-However, UI interception is risky:
-
-- it can consume extra API quota;
-- it can cache polluted or structured text;
-- it can translate dynamic values that should not be translated;
-- it can interfere with special UI such as music managers, file names, IDs, or numeric settings.
-
-Current design stance:
-
-- cache replacement is useful and should remain available;
-- generating new AI translations from intercepted UI text should be controlled by a separate setting;
-- structured data, JSON-like fragments, key-value fragments, pure numbers, volatile numeric labels, and internal-looking strings should be ignored;
-- if performance or compatibility is uncertain, default toward cached replacement and make new generation opt-in or clearly advanced.
-
-Relevant code areas:
-
-- `src/RimWorld-Auto-AI-Translation_Core/UI/Interception/`
-- `EnableUINewTranslation`
-- `UIInterceptor.TextSafety.cs`
-- `UIInterceptor.Queue.cs`
-
-### Static Cached Translation Refresh
-
-Some mods cache translated strings in static fields at startup. After memory injection,
-RimWorld's language database may contain the new translation while a mod's own static
-field still contains the old text. Static cached translation refresh exists to repair
-that specific case.
-
-This is not intended to blindly translate arbitrary assembly strings. It should stay
-bounded and conservative:
-
-- scan only plausible assemblies and types;
-- prefer types with `StaticConstructorOnStartup`;
-- only update fields when a real translation key/source match can be inferred;
-- process in small batches per pump;
-- never treat arbitrary strings, IDs, paths, state names, or serialized values as display text.
-
-If this feature causes false positives, tighten candidate detection or add allow/deny
-rules. Do not broaden it into a general "replace all static strings" system.
-
-Relevant code area:
-
-- `src/RimWorld-Auto-AI-Translation_Core/Scanning/AutoTranslatorScanner.StaticTranslationRefresh.cs`
-
-### Pack Maintenance and Detox
-
-Maintenance exists to repair legacy files and prevent broken XML or unsafe generated
-translations from poisoning the pack. It should not run expensive work at moments where
-the user expects translation to start immediately.
-
-Guidelines:
-
-- startup/background maintenance should be coalesced;
-- translation startup should avoid unnecessary hot reload or memory injection;
-- file caches must handle deleted files gracefully;
-- legacy repair should not delete valid current translations unless the target pattern is proven unsafe.
-
-## Feature Classification
-
-Keep as core:
-
-- Keyed scanning;
-- DefInjected scanning;
-- Def source extraction;
-- global translation memory;
-- AI fallback for missing entries;
-- placeholder/token validation;
-- local pack generation;
-- status cache refresh after translation;
-- memory injection after generated translations are written;
-- manual hot reload.
-
-Keep but guard carefully:
-
-- UI interception cache replacement;
-- UI interception new AI generation;
-- static cached translation refresh;
-- package-scoped memory clear/injection;
-- background pack maintenance;
-- automatic old-translation cleanup on mod update.
-
-Avoid or require explicit opt-in/debug mode:
-
-- broad assembly string replacement;
-- translating pure numeric UI text;
-- translating file paths, IDs, XML fragments, JSON fragments, or key-value fragments;
-- triggering many package-scoped memory drops before a translation job begins;
-- deleting suspected duplicate translations without strong package/path evidence.
-
-## Performance Rules
-
-The mod is often used with hundreds of RimWorld mods. Any feature that scans all mods,
-all XML files, all assemblies, or all active language data must follow these rules:
-
-- cache directory and XML fingerprints when possible;
-- invalidate caches only for changed paths;
-- batch main-thread memory writes;
-- coalesce repeated memory drop requests;
-- do heavy file parsing on background threads when safe;
-- keep Unity/RimWorld object mutation on the main thread;
-- never block translation startup with maintenance that can wait until after translation.
-
-## Compatibility Notes
-
-RimWorld 1.5 and 1.6 can differ in APIs such as `LongEventHandler.QueueLongEvent`.
-Avoid binding directly to version-specific overloads unless guarded by reflection or
-separate project references.
-
-This repository builds both targets from the shared source tree. When adding new C#
-files, both project files usually need explicit `<Compile Include=... />` entries.
-
-## Review Checklist For Future AI Agents
-
-Before removing or simplifying a system, answer these questions:
-
-1. Does this system cover text that normal language XML cannot cover?
-2. Does removing it create missing translations for hardcoded UI, static cached strings, or DefInjected data?
-3. Is the feature core, guarded, or experimental according to this document?
-4. Can the bug be fixed by narrowing scope, batching work, or adding guards instead of deleting the feature?
-5. Does the change preserve both RimWorld 1.5 and 1.6 builds?
-6. Does the change preserve the local translation pack as the write target?
-7. Does it avoid repeated AI calls for translations that already exist in the global pool?
-
-If the answer is unclear, prefer adding a safer toggle, deny rule, cache invalidation,
-or batch limit rather than deleting the feature outright.
+不确定时，优先增加安全开关、限制或缓存失效，而不是删除功能。详细审计见
+[`docs/P0_SOURCE_AUDIT.md`](docs/P0_SOURCE_AUDIT.md)。
